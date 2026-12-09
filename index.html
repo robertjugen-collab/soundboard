@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soundboard sekretariat</title>
+<meta name="claude:search" content="En soundboard för sekretariatet på en innebandymatch: stora färgade knappar som spelar korta klipp vid mål, utvisning, timeout och pauser. Låtar hämtas från Spotify med start och längd, egna ljudfiler kan läggas till och signalhorn och summer finns inbyggda. Ser ut som en resultattavla med en stor stoppknapp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: snabb, tydlig, gjord för stress – ett verktyg vid sargen, i nattljus
+   IDEA: en upplyst laddstation på natten – ljusa träribbor, LED-linjer i tak, numrerade platser
+   PICTURE: knapprutnätet som rader av upplysta "platser" med neonlinje och vitt lysande nummer
+   COLOUR and TYPE: nästan svart, violett/blått/turkos LED, varmt trä; Saira Condensed
+   LAYOUT: träpanel-rubrik, spelas-nu-rad med STOPP, grupper: Mål, Spel, Signaler */
+:root{color-scheme:dark;--bg:#06070d;--card:#10121d;--ink:#eef0ff;--mute:#9097b8;--line:#232741;--court:#6b5cff;--red:#ff3d6e;--ok:#22d3a6;--wood:#d9bb8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.cond{font-family:"Saira Condensed",Saira,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;color:#fff;padding:16px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:linear-gradient(90deg,rgba(70,60,255,.78),rgba(140,70,255,.55) 45%,rgba(20,10,60,.35)),repeating-linear-gradient(90deg,var(--wood) 0 13px,#8f7249 13px 16px,#c7a776 16px 18px);
+  box-shadow:0 8px 30px rgba(107,92,255,.35)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,#3d7bff,#b45cff,#22d3a6,#3d7bff);box-shadow:0 0 14px 2px rgba(120,110,255,.8)}
+header h1{margin:0 auto 0 0;font:800 30px/1.05 "Saira Condensed",sans-serif;text-shadow:0 0 12px rgba(255,255,255,.65)}
+.hb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(6,7,13,.45);color:#fff;font-weight:600;backdrop-filter:blur(4px)}
+.hb[aria-pressed=true]{background:#fff;color:#2a1f8f}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:rgba(6,7,13,.55);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#667;flex:none}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+header select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.4);padding:0 10px;font-size:15px;max-width:230px;background:rgba(6,7,13,.7);color:#fff}
+</style>
+<header>
+  <h1>Soundboard</h1>
+  <div class="chip" id="spot"><span class="dot" id="sdot"></span><span id="stxt">Spotify ej ansluten</span></div>
+  <select id="dev" aria-label="Uppspelningsenhet"><option value="">Ingen enhet</option></select>
+  <button class="hb" id="edit" aria-pressed="false">Redigera</button>
+  <button class="hb" id="setb">Inställningar</button>
+</header>
+
+<style>
+.now{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:10px max(3vw,14px);background:var(--card);border-bottom:1px solid var(--line)}
+.now .t{flex:1}
+.now b{display:block;font:800 22px/1.1 "Saira Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now small{display:block;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now{background:rgba(10,11,20,.92);backdrop-filter:blur(8px);margin-top:3px}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#3d7bff,#b45cff);box-shadow:0 0 10px #8a6bff}
+.stop{flex:none;min-width:120px;min-height:60px;border:2px solid var(--red);border-radius:14px;background:rgba(255,61,110,.14);color:#fff;font:800 28px/1 "Saira Condensed",sans-serif;box-shadow:0 0 18px rgba(255,61,110,.55),inset 0 0 14px rgba(255,61,110,.35);text-shadow:0 0 10px #ff3d6e}
+.stop:active{background:var(--red)}
+.msg{padding:10px max(3vw,14px);background:#1d1838;color:#d9d3ff;border-bottom:1px solid #3a2f7a;font-size:15px;display:none}.msg.show{display:block}
+</style>
+<div class="now">
+  <div class="t"><b id="nowl">Redo</b><small id="nows">Tryck på en knapp eller dess tangent. Mellanslag = stopp.</small><div class="bar"><i id="prog"></i></div></div>
+  <button class="stop" id="stop" title="Stoppa (mellanslag)">STOPP</button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+
+<style>
+main{padding:8px max(3vw,14px) 28px}
+.sec{margin-top:18px}
+.sec h2{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:800 22px/1.1 "Saira Condensed",sans-serif;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.4)}
+.sec h2::after{content:"";flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--g),transparent);box-shadow:0 0 10px var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pad{--c:#6b5cff;position:relative;min-height:96px;border:1px solid #1d2036;border-radius:12px;padding:12px 10px 9px;text-align:left;color:var(--ink);overflow:hidden;
+  background:radial-gradient(120% 80% at 50% -20%,color-mix(in srgb,var(--c) 28%,transparent),transparent 60%),linear-gradient(180deg,#141729,#0b0c16);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:8px;transition:box-shadow .15s,transform .06s}
+.pad::before{content:"";position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--c);box-shadow:0 0 12px 2px var(--c)}
+.pad:active{transform:scale(.97)}
+.pad:hover{border-color:color-mix(in srgb,var(--c) 50%,#1d2036)}
+.pad .l{font:600 13px/1.2 Saira,sans-serif;color:color-mix(in srgb,var(--c) 55%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .k{grid-row:1/3;grid-column:2;align-self:start;font:800 26px/1 "Saira Condensed",sans-serif;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.8)}
+.pad .t{grid-column:1/3;align-self:center;margin-top:4px;font:800 19px/1.08 "Saira Condensed",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.pad .s{grid-column:1/3;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pad.empty .t{color:#5d6386;font-weight:600}
+.pad.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 26px color-mix(in srgb,var(--c) 70%,transparent);animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 1px var(--c),0 0 40px var(--c)}}
+.editing .pad{border-style:dashed}
+.add{min-height:96px;border:1px dashed #3a3f66;border-radius:12px;background:transparent;color:var(--mute);font:600 15px Saira,sans-serif;display:none}
+.editing .add{display:block}
+.foot{margin-top:22px;color:var(--mute);font-size:14px;max-width:70ch}
+</style>
+<main>
+  <div id="grid"></div>
+  <p class="foot">Kortkommandon: knappens tangent spelar klippet, mellanslag eller Esc tonar ner och stoppar, tryck stopp två gånger för tvärstopp. Ett nytt klipp stoppar alltid det som spelas.</p>
+</main>
+
+<style>
+dialog{width:min(560px,94vw);max-height:92vh;border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,12,20,.6)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font:800 26px/1.05 "Saira Condensed",sans-serif}
+.db{padding:16px 18px;display:grid;gap:14px}
+.df{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea,.db input[type=search]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink);width:100%}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.btn.p{background:var(--court);border-color:var(--court);color:#fff}
+.btn.d{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:var(--c)}.sw button[aria-pressed=true]{border-color:var(--ink)}
+.res{display:grid;gap:6px;max-height:260px;overflow:auto}
+.res button{display:flex;gap:10px;align-items:center;text-align:left;padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);min-height:52px}
+.res img{width:40px;height:40px;border-radius:6px;flex:none;object-fit:cover}
+.res span{overflow:hidden}.res b,.res small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res small{color:var(--mute);font-size:13px}
+.pick{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--court) 12%,transparent);font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--court)}
+.copy{display:flex;gap:8px}.copy code{flex:1;padding:10px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
+[hidden]{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:1fr 1fr}.stop{min-width:96px;min-height:56px;font-size:24px}header h1{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.pad{min-height:88px}.pad .t{font-size:17px}}
+</style>
+
+<dialog id="ped">
+  <div class="dh"><h2 id="pedh">Redigera knapp</h2><button class="x" data-close aria-label="Stäng">×</button></div>
+  <div class="db">
+    <div class="row" style="grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr)">
+      <label class="f">Namn på knappen<input id="pl" maxlength="40"></label>
+      <label class="f">Grupp<select id="pg"></select></label>
+      <label class="f">Tangent<input id="pk" maxlength="1" placeholder="t.ex. 1"></label>
+    </div>
+    <div class="sw" id="psw" aria-label="Färg"></div>
+    <div class="tabs" id="pkind"><button data-k="spotify">Spotify</button><button data-k="file">Ljudfil</button><button data-k="tone">Inbyggd signal</button></div>
+
+    <div id="kspot" class="db" style="padding:0">
+      <input type="search" id="q" placeholder="Sök låt eller klistra in Spotify-länk" aria-label="Sök på Spotify">
+      <div class="res" id="res"></div>
+      <div class="pick" id="ppick">Ingen låt vald</div>
+    </div>
+    <div id="kfile" class="db" style="padding:0">
+      <label class="f">MP3/WAV/OGG från datorn<input type="file" id="pf" accept="audio/*"></label>
+      <div class="pick" id="pfn">Ingen fil vald</div>
+    </div>
+    <div id="ktone" class="db" style="padding:0">
+      <label class="f">Arenaljud<select id="pt"></select></label>
+    </div>
+
+    <label class="chk" id="phw"><input type="checkbox" id="ph"> Målhorn samtidigt som låten</label>
+    <div class="row">
+      <label class="f">Start (m:ss)<input id="ps" inputmode="decimal" placeholder="0:00"></label>
+      <label class="f">Längd (sek, 0 = hela)<input id="pd" inputmode="decimal" placeholder="15"></label>
+      <label class="f">Nedtoning (sek)<input id="pfd" inputmode="decimal" placeholder="2"></label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="ptest">▶ Testa</button>
+      <button class="btn" id="pnow" title="Spela låten, stoppa vid rätt ställe i Spotify och tryck här">Sätt start = där låten är nu</button>
+    </div>
+    <p class="hint" id="phint">Tips: spela låten, spola fram till refrängen eller "droppet" och tryck "Sätt start". Då hamnar målklippet rätt direkt.</p>
+  </div>
+  <div class="df">
+    <button class="btn" id="pleft" title="Flytta vänster">←</button><button class="btn" id="pright" title="Flytta höger">→</button>
+    <button class="btn d" id="pdel" style="margin-right:auto">Ta bort</button>
+    <button class="btn" data-close>Avbryt</button><button class="btn p" id="psave">Spara</button>
+  </div>
+</dialog>
+
+<dialog id="set">
+  <div class="dh"><h2>Inställningar</h2><button class="x" data-close aria-label="Stäng">×</button></div>
+  <div class="db">
+    <ol class="steps">
+      <li>Gå till developer.spotify.com/dashboard och skapa en app (kräver Spotify Premium).</li>
+      <li>Välj "Web API" och "Web Playback SDK". Lägg in adressen nedan som Redirect URI.</li>
+      <li>Under User Management: lägg till e-posten för varje Spotify-konto som ska logga in (max 5).</li>
+      <li>Klistra in appens Client ID här och tryck Logga in.</li>
+    </ol>
+    <div class="copy"><code id="ruri"></code><button class="btn" id="cpy">Kopiera</button></div>
+    <label class="f">Client ID<input id="cid" autocomplete="off" spellcheck="false"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="login">Logga in med Spotify</button><button class="btn" id="logout">Logga ut</button></div>
+    <label class="f">Volym för ljudfiler och signaler<input type="range" id="vol" min="0" max="100"></label>
+    <label class="f">Säkerhetskopia av knapparna (kopiera och spara, eller klistra in och läs in)<textarea id="exp" rows="5" spellcheck="false"></textarea></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="expc">Kopiera</button><button class="btn" id="expd">Ladda ner</button><button class="btn" id="impb">Läs in</button><button class="btn d" id="reset">Återställ standardknappar</button></div>
+    <p class="hint">Ljudfiler sparas bara i den här webbläsaren och följer inte med säkerhetskopian.</p>
+  </div>
+</dialog>
+
+<script src="https://sdk.scdn.co/spotify-player.js" async></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#3d7bff','#9b5cff','#22d3a6','#e04bd6','#f4f4ff','#ffb347','#ff3d6e','#5ad1ff'];
+const GROUPS=[['mal','Mål','#3d7bff'],['utv','Utvisning','#ffb347'],['inm','Inmarsch','#9b5cff'],['tim','Timeout och paus','#5ad1ff'],['rad','Räddning och powerplay','#22d3a6'],['seg','Seger','#f4f4ff'],['spel','Övrigt','#e04bd6'],['sig','Signaler','#ff3d6e']];
+const PRESET=2;
+const PT=()=>{$('#pg').innerHTML=GROUPS.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');$('#pt').innerHTML=['Horn','Signal','Orgel','Mässing','Trummor','Publik'].map(cat=>`<optgroup label="${cat}">`+SND.filter(s=>s[2]===cat).map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')+'</optgroup>').join('')};
+const DEF=()=>[
+ {"group": "mal", "label": "Mål 1", "key": "1", "c": 0, "kind": "spotify", "q": ["Song 2", "Blur"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 2", "key": "2", "c": 1, "kind": "spotify", "q": ["Seven Nation Army", "The White Stripes"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 3", "key": "3", "c": 2, "kind": "spotify", "q": ["Sandstorm", "Darude"], "start": 0, "dur": 14, "fade": 2, "preHorn": true, "uri": "spotify:track:6Sy9BUbgFse0n0LPA5lwy5", "title": "Sandstorm", "artist": "Darude"},
+ {"group": "mal", "label": "Mål 4", "key": "4", "c": 7, "kind": "spotify", "q": ["Hey Baby", "DJ Ötzi"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 5", "key": "5", "c": 0, "kind": "spotify", "q": ["Kernkraft 400", "Zombie Nation"], "start": 15, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 6", "key": "6", "c": 1, "kind": "spotify", "q": ["Freed From Desire", "Gala"], "start": 45, "dur": 14, "fade": 2, "preHorn": true, "uri": "spotify:track:3u5N55tHf7hXATSQrjBh2q", "title": "Freed From Desire", "artist": "Gala"},
+ {"group": "mal", "label": "Mål 7", "key": "7", "c": 2, "kind": "spotify", "q": ["Chelsea Dagger", "The Fratellis"], "start": 45, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 8", "key": "8", "c": 7, "kind": "spotify", "q": ["Mr. Brightside", "The Killers"], "start": 50, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 9", "key": "9", "c": 0, "kind": "spotify", "q": ["Levels", "Avicii"], "start": 35, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 10", "key": "0", "c": 1, "kind": "spotify", "q": ["Tsunami", "DVBBS"], "start": 30, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "utv", "label": "Utvisning", "key": "q", "c": 5, "kind": "spotify", "q": ["Bad Boys", "Inner Circle"], "start": 0, "dur": 9, "fade": 1.5},
+ {"group": "utv", "label": "Utvisning", "key": "w", "c": 5, "kind": "spotify", "q": ["Hit the Road Jack", "Ray Charles"], "start": 0, "dur": 9, "fade": 1.5},
+ {"group": "utv", "label": "Utvisning", "key": "e", "c": 5, "kind": "spotify", "q": ["Should I Stay or Should I Go", "The Clash"], "start": 0, "dur": 9, "fade": 1.5, "uri": "spotify:track:39shmbIHICJ2Wxnk1fPSdz", "title": "Should I Stay or Should I Go", "artist": "The Clash"},
+ {"group": "utv", "label": "Utvisning", "key": "r", "c": 5, "kind": "spotify", "q": ["I Fought the Law", "The Clash"], "start": 0, "dur": 9, "fade": 1.5},
+ {"group": "utv", "label": "Utvisning", "key": "t", "c": 5, "kind": "spotify", "q": ["Na Na Hey Hey Kiss Him Goodbye", "Steam"], "start": 0, "dur": 9, "fade": 1.5},
+ {"group": "utv", "label": "Utvisning", "key": "y", "c": 5, "kind": "spotify", "q": ["Another One Bites the Dust", "Queen"], "start": 45, "dur": 9, "fade": 1.5},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["The Final Countdown", "Europe"], "start": 0, "dur": 60, "fade": 4, "uri": "spotify:track:3MrRksHupTVEQ7YbA0FsZK", "title": "The Final Countdown", "artist": "Europe"},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Eye of the Tiger", "Survivor"], "start": 0, "dur": 60, "fade": 4, "uri": "spotify:track:2HHtWyy5CgaQbC7XSoOb0e", "title": "Eye of the Tiger", "artist": "Survivor"},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Thunderstruck", "AC/DC"], "start": 0, "dur": 60, "fade": 4, "uri": "spotify:track:57bgtoPSgt236HzfBOd8kj", "title": "Thunderstruck", "artist": "AC/DC"},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Welcome to the Jungle", "Guns N' Roses"], "start": 0, "dur": 60, "fade": 4},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Remember the Name", "Fort Minor"], "start": 0, "dur": 60, "fade": 4},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Lose Yourself", "Eminem"], "start": 55, "dur": 60, "fade": 4},
+ {"group": "inm", "label": "Inmarsch", "key": "", "c": 1, "kind": "spotify", "q": ["Don't You Worry Child", "Swedish House Mafia"], "start": 65, "dur": 60, "fade": 4},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Cotton Eye Joe", "Rednex"], "start": 0, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Jump Around", "House of Pain"], "start": 0, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Pump It", "The Black Eyed Peas"], "start": 0, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Shout", "The Isley Brothers"], "start": 0, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Dancing Queen", "ABBA"], "start": 0, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["YMCA", "Village People"], "start": 45, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Sweet Caroline", "Neil Diamond"], "start": 60, "dur": 25, "fade": 3},
+ {"group": "tim", "label": "Timeout", "key": "", "c": 3, "kind": "spotify", "q": ["Livin' on a Prayer", "Bon Jovi"], "start": 75, "dur": 25, "fade": 3},
+ {"group": "rad", "label": "Räddning", "key": "u", "c": 2, "kind": "spotify", "q": ["We Will Rock You", "Queen"], "start": 0, "dur": 8, "fade": 1.5},
+ {"group": "rad", "label": "Räddning", "key": "i", "c": 2, "kind": "spotify", "q": ["U Can't Touch This", "MC Hammer"], "start": 0, "dur": 8, "fade": 1.5},
+ {"group": "rad", "label": "Räddning", "key": "o", "c": 2, "kind": "spotify", "q": ["Crazy Train", "Ozzy Osbourne"], "start": 0, "dur": 8, "fade": 1.5},
+ {"group": "rad", "label": "Räddning", "key": "p", "c": 2, "kind": "spotify", "q": ["Let's Get It Started", "The Black Eyed Peas"], "start": 40, "dur": 8, "fade": 1.5},
+ {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["Celebration", "Kool & The Gang"], "start": 0, "dur": 0, "fade": 4},
+ {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["I Gotta Feeling", "The Black Eyed Peas"], "start": 0, "dur": 0, "fade": 4},
+ {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["Don't Stop Believin'", "Journey"], "start": 0, "dur": 0, "fade": 4},
+ {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["Don't Stop Me Now", "Queen"], "start": 30, "dur": 0, "fade": 4},
+ {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["We Are The Champions", "Queen"], "start": 60, "dur": 0, "fade": 4},
+ {group:'sig',label:'Målhorn',key:'a',c:6,kind:'tone',tone:'goalhorn',start:0,dur:0,fade:0},
+ {group:'sig',label:'Dubbelt målhorn',key:'s',c:6,kind:'tone',tone:'goalhorn2',start:0,dur:0,fade:0},
+ {group:'sig',label:'Lufthorn',key:'d',c:5,kind:'tone',tone:'airhorn',start:0,dur:0,fade:0},
+ {group:'sig',label:'Periodsummer',key:'f',c:5,kind:'tone',tone:'buzzer',start:0,dur:0,fade:0},
+ {group:'sig',label:'Målsiren',key:'g',c:6,kind:'tone',tone:'siren',start:0,dur:0,fade:0},
+ {group:'sig',label:'Charge!',key:'h',c:1,kind:'tone',tone:'charge',start:0,dur:0,fade:0},
+ {group:'sig',label:'Stegring',key:'j',c:1,kind:'tone',tone:'climb',start:0,dur:0,fade:0},
+ {group:'sig',label:"Let's go",key:'k',c:1,kind:'tone',tone:'letsgo',start:0,dur:0,fade:0},
+ {group:'sig',label:'Försvar!',key:'l',c:1,kind:'tone',tone:'defense',start:0,dur:0,fade:0},
+ {group:'sig',label:'Bergakungen',key:'z',c:1,kind:'tone',tone:'mountain',start:0,dur:0,fade:0},
+ {group:'sig',label:'Ball Game',key:'x',c:1,kind:'tone',tone:'ballgame',start:0,dur:0,fade:0},
+ {group:'sig',label:'Sorglig trombon',key:'c',c:5,kind:'tone',tone:'sad',start:0,dur:0,fade:0},
+ {group:'sig',label:'Klapptakt',key:'v',c:2,kind:'tone',tone:'claps',start:0,dur:0,fade:0},
+ {group:'sig',label:'Drivande trumma',key:'b',c:2,kind:'tone',tone:'drive',start:0,dur:0,fade:0},
+ {group:'sig',label:'Trumvirvel',key:'n',c:2,kind:'tone',tone:'drumroll',start:0,dur:0,fade:0},
+ {group:'sig',label:'Publikjubel',key:'m',c:2,kind:'tone',tone:'crowd',start:0,dur:0,fade:0}
+].map((p,i)=>({id:'p'+Date.now().toString(36)+i,...p}));
+
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let cfg=ls.get('sb.cfg',null)||{clientId:'',vol:90,device:'',pads:DEF(),preset:PRESET};
+if(cfg.preset!==PRESET&&!cfg.pads.some(p=>p.uri||p.fileName)){cfg.pads=DEF();cfg.preset=PRESET}
+for(const p of cfg.pads)if(!p.group)p.group=p.kind==='tone'?'sig':/^mål/i.test(p.label||'')?'mal':'spel';
+const save=()=>ls.set('sb.cfg',cfg);save();
+let tok=ls.get('sb.tok',null);
+const REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
+const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+
+const msg=(t,ms=6000)=>{const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.classList.remove('show'),ms)};
+const fmt=s=>{s=+s||0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+(s%1?(''+(s%1).toFixed(1)).slice(1):'')};
+const parseT=v=>{v=String(v||'').trim().replace(',','.');if(!v)return 0;if(v.includes(':')){const[m,s]=v.split(':');return(+m||0)*60+(+s||0)}return +v||0};
+
+/* ---------- IndexedDB för ljudfiler ---------- */
+let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('sb',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('files',mode);const r=fn(tx.objectStore('files'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})};
+const fileGet=id=>idb('readonly',s=>s.get(id)).catch(()=>null);
+const filePut=(id,v)=>idb('readwrite',s=>s.put(v,id));
+const fileDel=id=>idb('readwrite',s=>s.delete(id)).catch(()=>{});
+
+/* ---------- Spotify-inloggning (PKCE) ---------- */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+  cfg.clientId=$('#cid').value.trim();save();
+  if(!cfg.clientId){msg('Klistra in Client ID från Spotify-appen först.');return}
+  if(location.protocol!=='https:'&&!/^127\.|^\[::1\]/.test(location.hostname)){msg('Spotify kräver att sidan körs från en https-adress (t.ex. GitHub Pages).',0);return}
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
+  try{sessionStorage.setItem('sb.ver',v)}catch{}
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:cfg.clientId,scope:SCOPES,redirect_uri:REDIR,code_challenge_method:'S256',code_challenge:ch});
+}
+async function tokenReq(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.clientId,...body})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Inloggningen misslyckades');
+  tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000};ls.set('sb.tok',tok);return tok.a;
+}
+let refreshing=null;
+async function getToken(){
+  if(!tok)throw new Error('Inte inloggad');
+  if(Date.now()<tok.e-60000)return tok.a;
+  return refreshing||(refreshing=tokenReq({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>refreshing=null));
+}
+async function api(path,o={}){
+  const t=await getToken();
+  const r=await fetch('https://api.spotify.com/v1'+path,{...o,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}});
+  if(r.status===204||r.status===202)return null;
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch{}
+  if(!r.ok){const e=new Error(j?.error?.message||('Spotify svarade '+r.status));e.status=r.status;throw e}
+  return j;
+}
+function logout(){tok=null;try{localStorage.removeItem('sb.tok')}catch{}if(player)player.disconnect();player=null;sdkId='';setStatus();fillDevices([])}
+
+/* ---------- Web Playback SDK + enheter ---------- */
+let player=null,sdkId='',sdkReady=!!window.Spotify,me=null;
+window.onSpotifyWebPlaybackSDKReady=()=>{sdkReady=true;initPlayer()};
+function initPlayer(){
+  if(!sdkReady||!tok||player)return;
+  player=new Spotify.Player({name:'Soundboard sekretariat',getOAuthToken:cb=>getToken().then(cb).catch(()=>{}),volume:1});
+  player.addListener('ready',({device_id})=>{sdkId=device_id;if(!cfg.device)cfg.device='this';save();loadDevices()});
+  player.addListener('not_ready',()=>{sdkId='';loadDevices()});
+  player.addListener('account_error',()=>msg('Spotify Premium krävs för att spela i webbläsaren. Välj annars en annan enhet i listan.',0));
+  player.addListener('initialization_error',()=>msg('Webbläsaren kan inte spela Spotify direkt (t.ex. iPhone). Öppna Spotify-appen på en dator/högtalare och välj den i enhetslistan.',0));
+  player.addListener('authentication_error',e=>msg('Spotify-inloggningen gick ut: '+e.message,0));
+  player.connect();
+}
+function fillDevices(list){
+  const sel=$('#dev');const opts=[];
+  if(sdkId)opts.push(`<option value="this">Den här webbläsaren</option>`);
+  for(const d of list)if(d.id!==sdkId)opts.push(`<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.type)})</option>`);
+  sel.innerHTML=opts.join('')||'<option value="">Ingen enhet hittad</option>';
+  if([...sel.options].some(o=>o.value===cfg.device))sel.value=cfg.device;
+  else if(sel.options[0]){sel.value=sel.options[0].value}
+}
+async function loadDevices(){if(!tok)return;try{const j=await api('/me/player/devices');fillDevices(j?.devices||[])}catch(e){fillDevices([])}}
+const devId=()=>{const v=$('#dev').value;return v==='this'?sdkId:v};
+function setStatus(){
+  $('#sdot').classList.toggle('on',!!tok);
+  $('#stxt').textContent=tok?(me?'Spotify: '+me.display_name:'Spotify ansluten'):'Spotify ej ansluten';
+}
+
+/* ---------- Uppspelning ---------- */
+let ac=null;const actx=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+let cur=null,urlCache={};
+const vol=()=>(cfg.vol??90)/100;
+
+/* ---------- Arenaljud (syntetiserade i webbläsaren) ---------- */
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const N=s=>{if(typeof s==='number')return s;const m=s.match(/^([A-G])([#b]?)(-?\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const m2f=m=>440*2**((m-69)/12);
+let noiseB=null;
+function synth(kind){
+  const c=actx(),t0=c.currentTime+.04,srcs=[];
+  const master=c.createGain();master.gain.value=vol();
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.attack.value=.002;const lim=c.createGain();lim.gain.value=.78;
+  master.connect(comp).connect(lim).connect(c.destination);
+  const bus=c.createGain();bus.gain.value=.8;bus.connect(master);
+  if(!noiseB){noiseB=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const shaper=k=>{const w=c.createWaveShaper(),n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;cv[i]=(1+k)*x/(1+k*Math.abs(x))}w.curve=cv;return w};
+  const filt=(type,f,q=.7)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b};
+  const osc=(type,f,t,end,dest,det=0)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;o.connect(dest);o.start(t);o.stop(end);srcs.push(o);return o};
+  const env=(t,len,peak,a=.02,r=.1,dest=bus)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,Math.max(t+a,t+len-.02));g.gain.linearRampToValueAtTime(0,t+len+r);g.connect(dest);return g};
+  const noise=(t,len,dest)=>{const n=c.createBufferSource();n.buffer=noiseB;n.loop=true;n.connect(dest);n.start(t,Math.random()*1.5);n.stop(t+len);srcs.push(n);return n};
+  let lfoG=null;
+  const vib=()=>{if(lfoG)return lfoG;const l=c.createOscillator();l.frequency.value=6.3;lfoG=c.createGain();lfoG.gain.value=7;l.connect(lfoG);l.start(t0);srcs.push(l);return lfoG};
+
+  const organ=(m,t,len,v=1)=>{if(Array.isArray(m))return m.forEach(x=>organ(x,t,len,v));const f=m2f(N(m)),g=env(t,len,.24*v,.012,.06),lv=vib();
+    [[1,.5],[2,.38],[3,.26],[4,.18],[6,.1],[8,.08]].forEach(([h,a])=>{if(f*h>9000)return;const hg=c.createGain();hg.gain.value=a;hg.connect(g);const o=osc('sine',f*h,t,t+len+.15,hg);lv.connect(o.detune)})};
+  const organ2=(m,t,len,v=1)=>{if(Array.isArray(m))return m.forEach(x=>organ2(x,t,len,v));organ(m,t,len,v);organ(N(m)-12,t,len,v*.55)};
+  const brass=(m,t,len,v=1)=>{const f=m2f(N(m)),lp=filt('lowpass',300,2),g=env(t,len,.28*v,.03,.12);lp.connect(g);
+    lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(1700,t+.09);lp.frequency.linearRampToValueAtTime(650,t+len);
+    const l=c.createOscillator();l.frequency.value=5.2;const lg=c.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(len>1?28:6,t+Math.min(.6,len));l.connect(lg);l.start(t);l.stop(t+len+.2);srcs.push(l);
+    [-8,0,9].forEach(d=>{const o=osc('sawtooth',f,t,t+len+.2,lp,d);lg.connect(o.detune)})};
+  const horn=(t,len,v=1)=>{const sh=shaper(6),lp=filt('lowpass',1500),pre=c.createGain();pre.gain.value=.22;pre.connect(sh).connect(lp);lp.connect(env(t,len,.75*v,.08,.35));
+    [155.56,196,233.08].forEach(f=>{for(const[ty,d]of[['sawtooth',-7],['square',6]]){const o=osc(ty,f*.93,t,t+len+.4,pre,d);o.frequency.exponentialRampToValueAtTime(f,t+.2)}});
+    osc('sine',77.8,t,t+len+.4,env(t,len,.35*v,.08,.35))};
+  const airhorn=(t,len)=>{const sh=shaper(25),bp=filt('bandpass',1700,.7),pre=c.createGain();pre.gain.value=.3;pre.connect(sh).connect(bp);bp.connect(env(t,len,.8,.012,.08));
+    [[440,0],[443,5],[660,-4]].forEach(([f,d])=>{const o=osc('sawtooth',f,t,t+len+.15,pre,d);o.frequency.setValueAtTime(f,t+len-.04);o.frequency.linearRampToValueAtTime(f*.88,t+len+.1)})};
+  const kick=(t,v=1)=>{const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(v*.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);const o=osc('sine',150,t,t+.35,g);o.frequency.exponentialRampToValueAtTime(42,t+.13)};
+  const clap=(t,v=1)=>{v*=1.8;for(let k=0;k<3;k++){const s=t+Math.random()*.012,bp=filt('bandpass',1000+Math.random()*500,.9),g=c.createGain();bp.connect(g).connect(bus);g.gain.setValueAtTime(0,s);
+      for(let i=0;i<3;i++){g.gain.setValueAtTime(v*.5,s+i*.011);g.gain.linearRampToValueAtTime(v*.08,s+i*.011+.009)}g.gain.setValueAtTime(v*.45,s+.033);g.gain.exponentialRampToValueAtTime(.001,s+.2);noise(s,.22,bp)}};
+  const snare=(t,v=1)=>{const hp=filt('highpass',1200),g=c.createGain();hp.connect(g).connect(bus);g.gain.setValueAtTime(v*.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);noise(t,.13,hp);
+    const g2=c.createGain();g2.connect(bus);g2.gain.setValueAtTime(v*.25,t);g2.gain.exponentialRampToValueAtTime(.001,t+.08);osc('triangle',190,t,t+.1,g2)};
+  const cymbal=(t,v=1)=>{const hp=filt('highpass',5500),g=c.createGain();hp.connect(g).connect(bus);g.gain.setValueAtTime(v*.35,t);g.gain.exponentialRampToValueAtTime(.001,t+2.6);noise(t,2.7,hp)};
+  const crowd=(t,len,v=1)=>{v*=1.6;const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5*v,t+.9);
+      for(let s=t+1;s<t+len-1;s+=.25)g.gain.linearRampToValueAtTime(v*(.38+Math.random()*.2),s);g.gain.linearRampToValueAtTime(0,t+len);
+      [[550,.6,1],[1300,1.1,.6],[2600,1.5,.25]].forEach(([f,q,a])=>{const b=filt('bandpass',f,q),bg=c.createGain();bg.gain.value=a;b.connect(bg).connect(g);noise(t,len+.1,b)});
+      for(let i=0;i<Math.floor(len*1.5);i++){const s=t+.6+Math.random()*(len-1.4),f=800+Math.random()*500,wg=c.createGain();wg.connect(g);wg.gain.setValueAtTime(0,s);wg.gain.linearRampToValueAtTime(.05,s+.08);wg.gain.linearRampToValueAtTime(0,s+.55);const o=osc('sine',f,s,s+.6,wg);o.frequency.linearRampToValueAtTime(f*1.6,s+.5)}};
+  const seq=(fn,list,bpm,start=t0)=>{let t=start;const b=60/bpm;for(const[n,d,v]of list){if(n!=null)[].concat(n).forEach(x=>fn(x,t,d*b*.9,v??1));t+=d*b}return t};
+  const tr=(list,k)=>list.map(([n,d,v])=>[n==null?n:[].concat(n).map(x=>N(x)+k),d,v]);
+
+  const S={
+   goalhorn(){horn(t0,3.4);return 3.8},
+   goalhorn2(){horn(t0,1.1);horn(t0+1.45,2.6);return 4.4},
+   shorthorn(){horn(t0,.9);return 1.3},
+   airhorn(){airhorn(t0,.22);airhorn(t0+.34,.22);airhorn(t0+.68,1.1);return 2},
+   buzzer(){const sh=shaper(30),lp=filt('lowpass',2800),pre=c.createGain();pre.gain.value=.25;pre.connect(sh).connect(lp);lp.connect(env(t0,1.9,.7,.01,.05));
+     osc('square',98,t0,t0+2,pre);osc('square',147,t0,t0+2,pre,4);osc('sawtooth',196,t0,t0+2,pre,-5);return 2},
+   siren(){const len=4,n=256,cv=new Float32Array(n);for(let i=0;i<n;i++)cv[i]=650+550*(.5-.5*Math.cos(2*Math.PI*2*i/(n-1)));
+     const lp=filt('lowpass',3500);lp.connect(env(t0,len,.3,.1,.3));['sawtooth','square'].forEach((ty,i)=>{const o=osc(ty,650,t0,t0+len+.4,lp,i*8);o.frequency.setValueCurveAtTime(cv,t0,len)});horn(t0+.1,1.2,.6);return len+.4},
+   charge(){const e=seq(organ2,[['G4',1/3],['C5',1/3],['E5',1/3],['G5',1],['E5',.5],[['G5','C5','E5'],2.4]],126);kick(e-2.4*60/126);crowd(e-1,2.6,.6);return e-t0+1.6},
+   climb(){let t=t0,d=.34;for(let m=N('C4');m<=N('C5');m++){organ2(m,t,d*.85);if(m%2===0)kick(t,.5);t+=d;d=Math.max(.11,d*.86)}
+     organ(N('G2'),t0,t-t0,.8);cymbal(t,.6);
+     const e=seq(organ2,[['G4',1/3],['C5',1/3],['E5',1/3],['G5',1],['E5',.5],[['G5','C5','E5'],2.2]],132,t+.15);kick(t+.15+60/132);crowd(e-1,2.4,.6);return e-t0+1.4},
+   letsgo(){const b=60/128;for(let bar=0;bar<4;bar++){const s=t0+bar*4*b;organ2(['D5','B4','G4'][0],s,.45*b);organ(N('G4'),s,.45*b,.7);organ(N('B4'),s,.45*b,.7);kick(s);
+       organ2('D5',s+b,.45*b);organ(N('G4'),s+b,.45*b,.7);organ(N('B4'),s+b,.45*b,.7);kick(s+b);clap(s+2*b);clap(s+3*b)}
+     const e=seq(organ2,[['G4',.5],['B4',.5],['D5',.5],[['G5','B4','D5'],2]],128,t0+16*b);cymbal(t0+16*b+1.5*b,.5);return e-t0+.6},
+   defense(){const b=60/104;for(let bar=0;bar<4;bar++){const s=t0+bar*4*b;organ2('C4',s,.8*b);kick(s);organ2('G3',s+b,.8*b);kick(s+b);clap(s+2*b);clap(s+3*b)}return 16*b+.4},
+   claps(){const b=60/124;crowd(t0,16*b+1,.35);for(let bar=0;bar<4;bar++)for(const x of[0,1,2,2.5,3])clap(t0+(bar*4+x)*b,1);return 16*b+.8},
+   drive(){let t=t0;for(let i=0;i<24;i++){const b=60/(100+i*3.5);kick(t,.9);if(i%2)clap(t,.8);t+=b}cymbal(t);kick(t);crowd(t-.5,3,.6);return t-t0+2.6},
+   drumroll(){let t=t0,i=0;while(t<t0+2.6){const k=(t-t0)/2.6;snare(t,.25+.75*k);t+=.07-.035*k;i++}kick(t);cymbal(t);organ2(['C5','E5','G5'],t,1.6);crowd(t,3.2,.7);return t-t0+3.3},
+   mountain(){const th=[['A3',.5],['B3',.5],['C4',.5],['D4',.5],['E4',.5],['C4',.5],['E4',1],['D#4',.5],['B3',.5],['D#4',1],['D4',.5],['A#3',.5],['D4',1],['A3',.5],['B3',.5],['C4',.5],['D4',.5],['E4',.5],['C4',.5],['E4',.5],['A4',.5],['G4',.5],['E4',.5],['C4',.5],['E4',.5],['G4',2]];
+     const stac=(m,t,l,v)=>organ2(m,t,l*.6,v);let e=t0;[[150,0],[200,0],[270,12]].forEach(([bpm,k],i)=>{const s=e;e=seq(stac,tr(th,k),bpm,s);if(i)for(let x=s;x<e-.01;x+=60/bpm)kick(x,.4+.25*i)});
+     organ2(['A4','C5','E5'],e,2.2);organ(N('A2'),e,2.2);kick(e);cymbal(e);return e-t0+2.6},
+   ballgame(){const e=seq(organ2,[['C4',2],['C5',1],['A4',1],['G4',1],['E4',1],['G4',3],['D4',3],['C4',2],['C5',1],['A4',1],['G4',1],['E4',1],[['G4','E4','C4'],5]],168);return e-t0+.5},
+   sad(){const e=seq(brass,[['G3',1],['F#3',1],['F3',1],['E3',3.2]],92);return e-t0+.3},
+   crowd(){crowd(t0,6,1);return 6},
+   gong(){[[196,.6],[392.6,.3],[523,.15],[784.9,.08]].forEach(([f,a])=>{const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a*.95,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+3.5);osc('sine',f,t0,t0+3.6,g)});return 3.6}
+  };
+  const fn=S[ALIAS[kind]||kind]||S.goalhorn;
+  const len=fn();
+  return{len,stop(f){const n=c.currentTime,ff=f||.05;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(0,n+ff);setTimeout(()=>{try{master.disconnect()}catch{}},(ff+.1)*1000)}};
+}
+const ALIAS={horn:'goalhorn'};
+const SND=[['goalhorn','Målhorn','Horn'],['goalhorn2','Dubbelt målhorn','Horn'],['shorthorn','Kort horn','Horn'],['airhorn','Lufthorn','Horn'],['buzzer','Periodsummer','Signal'],['siren','Målsiren','Signal'],
+ ['charge','Charge!','Orgel'],['climb','Stegring + Charge!','Orgel'],['letsgo','Let\'s go','Orgel'],['defense','Försvar!','Orgel'],['mountain','I bergakungens sal','Orgel'],['ballgame','Take Me Out to the Ball Game','Orgel'],['sad','Sorglig trombon','Mässing'],
+ ['claps','Klapptakt','Publik'],['drive','Drivande trumma','Trummor'],['drumroll','Trumvirvel','Trummor'],['crowd','Publikjubel','Publik'],['gong','Gong','Signal']];
+const sndInfo=k=>SND.find(s=>s[0]===(ALIAS[k]||k))||SND[0];
+
+async function playFile(p){
+  let u=urlCache[p.id];
+  if(!u){const rec=await fileGet(p.id);if(!rec)throw new Error('Ljudfilen saknas i den här webbläsaren – välj filen igen.');u=urlCache[p.id]=URL.createObjectURL(rec.blob)}
+  const a=new Audio(u);a.volume=vol();a.currentTime=p.start||0;await a.play();
+  let iv=null;
+  return{a,stop(f){clearInterval(iv);if(!f){a.pause();return}const v0=a.volume,st=performance.now();iv=setInterval(()=>{const k=(performance.now()-st)/(f*1000);if(k>=1){clearInterval(iv);a.pause()}else a.volume=v0*(1-k)},40)}};
+}
+async function playSpotify(p){
+  if(!tok)throw new Error('Logga in med Spotify under Inställningar.');
+  const useSdk=$('#dev').value==='this';
+  if(useSdk&&player){player.activateElement?.();await player.setVolume(1).catch(()=>{})}
+  const id=devId();if(!id)throw new Error('Ingen Spotify-enhet vald. Öppna Spotify på datorn eller logga in i en webbläsare som stöder uppspelning.');
+  await api('/me/player/play?device_id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({uris:[p.uri],position_ms:Math.round((p.start||0)*1000)})});
+  let iv=null;
+  return{stop(f){clearInterval(iv);
+    if(useSdk&&player&&f){const st=performance.now();iv=setInterval(()=>{const k=(performance.now()-st)/(f*1000);if(k>=1){clearInterval(iv);player.pause().then(()=>player.setVolume(1))}else player.setVolume(Math.max(0,1-k))},60)}
+    else if(useSdk&&player)player.pause();
+    else api('/me/player/pause?device_id='+encodeURIComponent(id),{method:'PUT'}).catch(()=>{});
+  }};
+}
+function stopAll(fade){
+  if(!cur)return;const c=cur;cur=null;clearTimeout(c.timer);cancelAnimationFrame(c.raf);
+  try{c.h?.stop(fade)}catch{}try{c.x?.stop(fade)}catch{}
+  markOn(null);$('#prog').style.width='0';$('#nowl').textContent='Redo';$('#nows').textContent='Tryck på en knapp eller dess tangent. Mellanslag = stopp.';
+}
+async function play(p){
+  if(p.kind==='spotify'&&!p.uri&&Array.isArray(p.q)){msg(tok?'Låten hämtas från Spotify, prova igen om en stund.':'Logga in med Spotify under Inställningar så hämtas låten automatiskt.');if(tok)resolvePads();return}
+  if(p.kind==='spotify'&&!p.uri){openEdit(p.id);return}
+  if(p.kind==='file'&&!p.fileName){openEdit(p.id);return}
+  stopAll(0);
+  if(p.kind==='tone')actx().resume();
+  const c={p,t0:performance.now()};cur=c;markOn(p.id);
+  $('#nowl').textContent=p.label;$('#nows').textContent=sub(p);
+  let dur=p.dur;
+  try{
+    if(p.preHorn&&p.kind!=='tone'){actx().resume();c.x=synth('goalhorn')}
+    c.h=p.kind==='tone'?synth(p.tone):p.kind==='file'?await playFile(p):await playSpotify(p);
+    if(cur!==c){c.h?.stop(0);return}
+    if(p.kind==='tone'&&!dur)dur=c.h.len;
+  }catch(e){if(cur===c)stopAll(0);msg(e.message);return}
+  if(dur>0){
+    const f=Math.min(p.fade||0,dur);
+    c.timer=setTimeout(()=>{if(cur===c){c.h.stop(f);setTimeout(()=>{if(cur===c)stopAll(0)},f*1000+50)}},(dur-f)*1000);
+    const tick=()=>{if(cur!==c)return;$('#prog').style.width=Math.min(100,(performance.now()-c.t0)/(dur*10))+'%';c.raf=requestAnimationFrame(tick)};tick();
+  }else{$('#prog').style.width='100%';if(c.h?.a)c.h.a.onended=()=>{if(cur===c)stopAll(0)}}
+}
+let lastStop=0;
+function stopPressed(){const n=Date.now();const hard=n-lastStop<600;lastStop=n;const f=cur?.p?.fade;stopAll(hard?0:Math.min(f||1,1.2))}
+
+
+/* ---------- Förvalda låtar: slå upp på Spotify vid första inloggning ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let resolving=false;
+async function resolvePads(){
+  if(resolving||!tok)return;const todo=cfg.pads.filter(p=>p.kind==='spotify'&&!p.uri&&Array.isArray(p.q));if(!todo.length)return;
+  resolving=true;let ok=0;
+  const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+  const bad=/\b(live|karaoke|instrumental|remix|cover|acoustic|sped up|slowed|re-?recorded|tribute|8-bit|lullaby)\b/i;
+  for(let i=0;i<todo.length;i++){
+    const p=todo[i],[t,a]=p.q;msg(`Hämtar förvalda låtar från Spotify … ${i+1} av ${todo.length}`,0);
+    try{
+      let items=[];
+      for(const q of[`track:"${t}" artist:"${a}"`,`${t} ${a}`]){const j=await api('/search?'+new URLSearchParams({q,type:'track',limit:10}));items=(j?.tracks?.items||[]).filter(x=>x&&x.artists.some(ar=>norm(ar.name).includes(norm(a))||norm(a).includes(norm(ar.name))));if(items.length)break}
+      const named=items.filter(x=>norm(x.name).startsWith(norm(t).slice(0,8)));
+      const pool0=named.length?named:items,good=pool0.filter(x=>!bad.test(x.name+' '+(x.album?.name||''))),pool=good.length?good:pool0;
+      const pick=pool.find(x=>!x.explicit)||pool[0];
+      if(pick){const cur=cfg.pads.find(x=>x.id===p.id);if(cur&&!cur.uri){cur.uri=pick.uri;cur.title=pick.name;cur.artist=pick.artists.map(x=>x.name).join(', ');ok++}}
+    }catch(e){if(e.status===429){await sleep(4000);i--;continue}if(e.status===401||e.status===403)break}
+    if(i%4===3){save();render()}await sleep(120);
+  }
+  save();render();resolving=false;
+  msg(ok===todo.length?'Alla förvalda låtar är klara.':`${ok} av ${todo.length} låtar hittades. Knappar som visar "Välj låt" väljer du själv.`,8000);
+}
+
+/* ---------- Rutnät ---------- */
+const sub=p=>p.kind==='spotify'?(p.uri?`${p.title||'Spotify-låt'}${p.artist?' – '+p.artist:''}`:'Välj låt'):p.kind==='file'?(p.fileName||'Välj fil'):sndInfo(p.tone)[1];
+const len=p=>(p.start?'från '+fmt(p.start)+' · ':'')+(p.dur?p.dur+' s':'hela');
+function padHtml(p){
+  const pend=p.kind==='spotify'&&!p.uri&&Array.isArray(p.q);
+  const empty=(p.kind==='spotify'&&!p.uri&&!pend)||(p.kind==='file'&&!p.fileName);
+  const main=pend?p.q[0]:empty?(p.kind==='file'?'Välj fil':'Välj låt'):p.kind==='spotify'?(p.title||'Spotify-låt'):p.kind==='file'?p.fileName.replace(/\.[a-z0-9]+$/i,''):(p.label||sub(p));
+  const small=pend?p.q[1]+' · hämtas vid inloggning':empty?'':p.kind==='tone'?(p.dur?p.dur+' s':''):[p.kind==='spotify'?p.artist:'',len(p),p.preHorn?'+ horn':''].filter(Boolean).join(' · ');
+  return `<button class="pad${empty?' empty':''}" data-id="${esc(p.id)}" style="--c:${COLORS[(p.c||0)%COLORS.length]}"><span class="l">${esc(p.kind==='tone'?sndInfo(p.tone)[2]:(p.label||'Namnlös'))}</span>${p.key?`<span class="k">${esc(p.key.toUpperCase())}</span>`:''}<span class="t">${esc(main)}</span><span class="s">${esc(small)}</span></button>`;
+}
+function render(){
+  $('#grid').innerHTML=GROUPS.map(([g,name,col])=>{const ps=cfg.pads.filter(p=>p.group===g);if(!ps.length&&!editing)return'';
+    return `<section class="sec" style="--g:${col}"><h2>${name}</h2><div class="grid">${ps.map(padHtml).join('')}<button class="add" data-g="${g}">+ Ny knapp</button></div></section>`}).join('');
+  if(cur)markOn(cur.p.id);
+}
+function markOn(id){document.querySelectorAll('.pad').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+let editing=false;
+$('#grid').addEventListener('click',e=>{
+  const ad=e.target.closest('.add');
+  if(ad){const g=ad.dataset.g;const p={id:'p'+Date.now().toString(36),group:g,label:g==='mal'?'Mål '+(cfg.pads.filter(x=>x.group==='mal').length+1):'Ny knapp',key:'',c:cfg.pads.length%COLORS.length,kind:g==='sig'?'tone':'spotify',tone:'horn',start:0,dur:g==='sig'?2:10,fade:g==='sig'?0:2};cfg.pads.push(p);save();render();openEdit(p.id);return}
+  const b=e.target.closest('.pad');if(!b)return;const p=cfg.pads.find(x=>x.id===b.dataset.id);
+  if(editing)openEdit(p.id);else play(p);
+});
+$('#edit').onclick=()=>{editing=!editing;$('#edit').setAttribute('aria-pressed',editing);document.body.classList.toggle('editing',editing);render()};
+$('#stop').onclick=stopPressed;
+$('#dev').onchange=()=>{cfg.device=$('#dev').value;save()};
+$('#dev').onfocus=loadDevices;
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Escape'){e.preventDefault();stopPressed();return}
+  const p=cfg.pads.find(x=>x.key&&x.key.toLowerCase()===e.key.toLowerCase());
+  if(p){e.preventDefault();if(!e.repeat)play(p)}
+});
+
+/* ---------- Redigera knapp ---------- */
+let ed=null;
+const ped=$('#ped');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function setKind(k){ed.kind=k;document.querySelectorAll('#pkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#kspot').hidden=k!=='spotify';$('#kfile').hidden=k!=='file';$('#ktone').hidden=k!=='tone';$('#pnow').hidden=k!=='spotify';$('#phw').hidden=k==='tone'}
+function showPick(){$('#ppick').textContent=ed.uri?`Vald: ${ed.title||ed.uri}${ed.artist?' – '+ed.artist:''}`:'Ingen låt vald';$('#pfn').textContent=ed.newFile?ed.newFile.name:(ed.fileName||'Ingen fil vald')}
+function openEdit(id){
+  const p=cfg.pads.find(x=>x.id===id);ed={...p};
+  $('#pedh').textContent=p.label?'Redigera '+p.label:'Redigera knapp';
+  $('#pl').value=p.label||'';$('#pg').value=p.group||'spel';$('#pk').value=p.key||'';$('#ps').value=fmt(p.start||0);$('#pd').value=p.dur??0;$('#pfd').value=p.fade??0;$('#pt').value=ALIAS[p.tone]||p.tone||'goalhorn';$('#ph').checked=!!p.preHorn;$('#q').value='';$('#res').innerHTML='';$('#pf').value='';
+  $('#psw').innerHTML=COLORS.map((c,i)=>`<button style="--c:${c}" data-i="${i}" aria-label="Färg ${i+1}" aria-pressed="${i===p.c}"></button>`).join('');
+  setKind(p.kind);showPick();
+  if(!tok)$('#res').innerHTML='<p class="hint">Logga in med Spotify under Inställningar för att söka låtar.</p>';
+  ped.showModal();
+}
+$('#psw').onclick=e=>{const b=e.target.closest('button');if(!b)return;ed.c=+b.dataset.i;document.querySelectorAll('#psw button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#pkind').onclick=e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)};
+let found=[],qt=null;
+$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(search,350)};
+async function search(){
+  const q=$('#q').value.trim();if(!q){$('#res').innerHTML='';return}
+  const m=q.match(/track[/:]([A-Za-z0-9]{22})/);
+  try{
+    if(m){const t=await api('/tracks/'+m[1]).catch(()=>null);found=[t||{uri:'spotify:track:'+m[1],name:'Spotify-låt',artists:[],album:{images:[]}}]}
+    else{const j=await api('/search?'+new URLSearchParams({q,type:'track',limit:10}));found=j?.tracks?.items||[]}
+    $('#res').innerHTML=found.map((t,i)=>{const img=t.album?.images?.at(-1)?.url;return `<button data-i="${i}">${img?`<img src="${esc(img)}" alt="">`:''}<span><b>${esc(t.name)}</b><small>${esc((t.artists||[]).map(a=>a.name).join(', '))} · ${esc(fmt((t.duration_ms||0)/1000))}</small></span></button>`}).join('')||'<p class="hint">Inga träffar.</p>';
+  }catch(e){$('#res').innerHTML=`<p class="hint">${esc(e.message)}</p>`}
+}
+$('#res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=found[+b.dataset.i];ed.uri=t.uri;ed.title=t.name;ed.artist=(t.artists||[]).map(a=>a.name).join(', ');showPick();if(!$('#pl').value||$('#pl').value==='Ny knapp')$('#pl').value=t.name;if(+$('#pd').value===0&&$('#pg').value==='mal')$('#pd').value=15};
+$('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){ed.newFile=f;showPick()}};
+const readForm=()=>({...ed,label:$('#pl').value.trim()||'Namnlös',group:$('#pg').value,key:$('#pk').value.trim().slice(0,1),start:parseT($('#ps').value),dur:Math.max(0,parseT($('#pd').value)),fade:Math.max(0,parseT($('#pfd').value)),tone:$('#pt').value,preHorn:$('#ph').checked});
+$('#ptest').onclick=async()=>{const p=readForm();if(p.kind==='file'&&p.newFile){if(urlCache[p.id])URL.revokeObjectURL(urlCache[p.id]);urlCache[p.id]=URL.createObjectURL(p.newFile);p.fileName=p.newFile.name}play(p)};
+$('#pnow').onclick=async()=>{try{const s=await api('/me/player');if(!s?.item)throw new Error('Inget spelas i Spotify just nu.');$('#ps').value=fmt(Math.round(s.progress_ms/100)/10);if(!ed.uri||ed.uri!==s.item.uri){ed.uri=s.item.uri;ed.title=s.item.name;ed.artist=s.item.artists.map(a=>a.name).join(', ');showPick()}}catch(e){msg(e.message)}};
+$('#psave').onclick=async()=>{
+  const p=readForm();
+  if(p.key&&cfg.pads.some(x=>x.id!==p.id&&(x.key||'').toLowerCase()===p.key.toLowerCase())){msg(`Tangenten ${p.key} används redan av en annan knapp.`);return}
+  if(p.newFile){try{await filePut(p.id,{blob:p.newFile,name:p.newFile.name});p.fileName=p.newFile.name;if(urlCache[p.id])URL.revokeObjectURL(urlCache[p.id]);delete urlCache[p.id]}catch{msg('Kunde inte spara ljudfilen i webbläsaren.')}}
+  delete p.newFile;cfg.pads=cfg.pads.map(x=>x.id===p.id?p:x);save();render();ped.close();
+};
+$('#pdel').onclick=()=>{cfg.pads=cfg.pads.filter(x=>x.id!==ed.id);fileDel(ed.id);save();render();ped.close()};
+const move=d=>{const i=cfg.pads.findIndex(x=>x.id===ed.id),j=i+d;if(j<0||j>=cfg.pads.length)return;[cfg.pads[i],cfg.pads[j]]=[cfg.pads[j],cfg.pads[i]];save();render()};
+$('#pleft').onclick=()=>move(-1);$('#pright').onclick=()=>move(1);
+
+/* ---------- Inställningar ---------- */
+const strip=()=>JSON.stringify({version:1,pads:cfg.pads.map(({newFile,...p})=>p)},null,1);
+$('#setb').onclick=()=>{$('#cid').value=cfg.clientId||'';$('#ruri').textContent=REDIR;$('#vol').value=cfg.vol??90;$('#exp').value=strip();$('#set').showModal()};
+const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='Kopierat';setTimeout(()=>b.textContent=o,1500)}catch{msg('Kunde inte kopiera – markera texten och kopiera själv.')}};
+$('#cpy').onclick=e=>copy(REDIR,e.target);
+$('#expc').onclick=e=>copy($('#exp').value,e.target);
+$('#expd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([strip()],{type:'application/json'}));a.download='soundboard-knappar.json';a.click()};
+$('#impb').onclick=()=>{try{const j=JSON.parse($('#exp').value);if(!Array.isArray(j.pads))throw 0;cfg.pads=j.pads.filter(p=>p&&p.id&&p.kind);save();render();msg('Knapparna är inlästa.')}catch{msg('Texten är ingen giltig säkerhetskopia.')}};
+$('#reset').onclick=()=>{if($('#reset').dataset.sure){cfg.pads=DEF();cfg.preset=PRESET;save();render();resolvePads();$('#reset').textContent='Återställ standardknappar';delete $('#reset').dataset.sure;$('#exp').value=strip()}else{$('#reset').dataset.sure=1;$('#reset').textContent='Tryck igen för att återställa'}};
+$('#vol').oninput=()=>{cfg.vol=+$('#vol').value;save()};
+$('#login').onclick=login;
+$('#logout').onclick=()=>{logout();$('#set').close()};
+$('#cid').onchange=()=>{cfg.clientId=$('#cid').value.trim();save()};
+
+/* ---------- Start ---------- */
+async function boot(){
+  PT();render();setStatus();
+  const qs=new URLSearchParams(location.search);
+  if(qs.get('code')||qs.get('error')){
+    history.replaceState(null,'',REDIR);
+    if(qs.get('error'))msg('Spotify-inloggningen avbröts.');
+    else{let v=null;try{v=sessionStorage.getItem('sb.ver')}catch{}
+      try{await tokenReq({grant_type:'authorization_code',code:qs.get('code'),redirect_uri:REDIR,code_verifier:v})}catch(e){msg(e.message,0)}}
+  }
+  if(tok){try{me=await api('/me')}catch(e){if(e.status===401||e.status===400){logout();msg('Logga in med Spotify igen.')}else if(e.status===403)msg('Ditt Spotify-konto är inte tillagt under User Management i Spotify-appen.',0)}
+    setStatus();initPlayer();loadDevices();if(me)resolvePads();}
+  else if(!cfg.clientId)msg('Arenaljuden under Signaler fungerar direkt. För Spotify-låtar: öppna Inställningar.',9000);
+}
+boot();
+}
+</script>
+</body>
+</html>
