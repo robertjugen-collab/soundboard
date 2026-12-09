@@ -2,9 +2,17 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soundboard sekretariat</title>
 <meta name="claude:search" content="En soundboard för sekretariatet på en innebandymatch: stora färgade knappar som spelar korta klipp vid mål, utvisning, timeout och pauser. Låtar hämtas från Spotify med start och längd, egna ljudfiler kan läggas till och signalhorn och summer finns inbyggda. Ser ut som en resultattavla med en stor stoppknapp.">
+<meta name="theme-color" content="#06070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soundboard">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +34,7 @@ button{cursor:pointer}
 <body>
 
 <style>
-header{position:relative;color:#fff;padding:16px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+header{position:relative;color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(3vw,14px) 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
   background:linear-gradient(90deg,rgba(70,60,255,.78),rgba(140,70,255,.55) 45%,rgba(20,10,60,.35)),repeating-linear-gradient(90deg,var(--wood) 0 13px,#8f7249 13px 16px,#c7a776 16px 18px);
   box-shadow:0 8px 30px rgba(107,92,255,.35)}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,#3d7bff,#b45cff,#22d3a6,#3d7bff);box-shadow:0 0 14px 2px rgba(120,110,255,.8)}
@@ -41,6 +49,7 @@ header select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,2
   <h1>Soundboard</h1>
   <div class="chip" id="spot"><span class="dot" id="sdot"></span><span id="stxt">Spotify ej ansluten</span></div>
   <select id="dev" aria-label="Uppspelningsenhet"><option value="">Ingen enhet</option></select>
+  <button class="hb inst" id="inst">Installera app</button>
   <button class="hb" id="edit" aria-pressed="false">Redigera</button>
   <button class="hb" id="setb">Inställningar</button>
 </header>
@@ -54,10 +63,14 @@ header select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,2
 .bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#3d7bff,#b45cff);box-shadow:0 0 10px #8a6bff}
 .stop{flex:none;min-width:120px;min-height:60px;border:2px solid var(--red);border-radius:14px;background:rgba(255,61,110,.14);color:#fff;font:800 28px/1 "Saira Condensed",sans-serif;box-shadow:0 0 18px rgba(255,61,110,.55),inset 0 0 14px rgba(255,61,110,.35);text-shadow:0 0 10px #ff3d6e}
 .stop:active{background:var(--red)}
+.cont{flex:none;min-width:120px;min-height:60px;border:2px solid var(--ok);border-radius:14px;background:rgba(34,211,166,.1);color:#fff;font:800 22px/1 "Saira Condensed",sans-serif;box-shadow:0 0 14px rgba(34,211,166,.4)}
+.cont:disabled{opacity:.3;box-shadow:none;cursor:default}.cont.on{background:var(--ok);color:#04130e;box-shadow:0 0 24px var(--ok)}
+.inst{display:none}.inst.show{display:block}
 .msg{padding:10px max(3vw,14px);background:#1d1838;color:#d9d3ff;border-bottom:1px solid #3a2f7a;font-size:15px;display:none}.msg.show{display:block}
 </style>
 <div class="now">
   <div class="t"><b id="nowl">Redo</b><small id="nows">Tryck på en knapp eller dess tangent. Mellanslag = stopp.</small><div class="bar"><i id="prog"></i></div></div>
+  <button class="cont" id="cont" disabled title="Låt klippet spela vidare tills du trycker stopp (Enter)">FORTSÄTT</button>
   <button class="stop" id="stop" title="Stoppa (mellanslag)">STOPP</button>
 </div>
 <div class="msg" id="msg" role="status"></div>
@@ -88,7 +101,7 @@ main{padding:8px max(3vw,14px) 28px}
 </style>
 <main>
   <div id="grid"></div>
-  <p class="foot">Kortkommandon: knappens tangent spelar klippet, mellanslag eller Esc tonar ner och stoppar, tryck stopp två gånger för tvärstopp. Ett nytt klipp stoppar alltid det som spelas.</p>
+  <p class="foot">Kortkommandon: knappens tangent spelar klippet, Enter låter klippet spela vidare tills du stoppar, mellanslag eller Esc tonar ner och stoppar, tryck stopp två gånger för tvärstopp. Ett nytt klipp stoppar alltid det som spelas.</p>
 </main>
 
 <style>
@@ -118,7 +131,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .copy{display:flex;gap:8px}.copy code{flex:1;padding:10px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line);font-size:14px;overflow-wrap:anywhere}
 ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
 [hidden]{display:none!important}
-@media(max-width:600px){.row{grid-template-columns:1fr 1fr}.stop{min-width:96px;min-height:56px;font-size:24px}header h1{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.pad{min-height:88px}.pad .t{font-size:17px}}
+@media(max-width:600px){.row{grid-template-columns:1fr 1fr}.stop{min-width:84px;min-height:56px;font-size:22px}.cont{min-width:84px;min-height:56px;font-size:16px}.now{gap:8px}header h1{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.pad{min-height:88px}.pad .t{font-size:17px}}
 </style>
 
 <dialog id="ped">
@@ -180,6 +193,7 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
     <label class="f">Säkerhetskopia av knapparna (kopiera och spara, eller klistra in och läs in)<textarea id="exp" rows="5" spellcheck="false"></textarea></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="expc">Kopiera</button><button class="btn" id="expd">Ladda ner</button><button class="btn" id="impb">Läs in</button><button class="btn d" id="reset">Återställ standardknappar</button></div>
     <p class="hint">Ljudfiler sparas bara i den här webbläsaren och följer inte med säkerhetskopian.</p>
+    <p class="hint">Spara som app: i Chrome eller Edge på dator eller Android, tryck "Installera app" uppe till höger (eller installera-ikonen i adressfältet). På iPhone/iPad: öppna sidan i Safari, tryck Dela och välj "Lägg till på hemskärmen".</p>
   </div>
 </dialog>
 
@@ -440,10 +454,11 @@ async function playSpotify(p){
     else api('/me/player/pause?device_id='+encodeURIComponent(id),{method:'PUT'}).catch(()=>{});
   }};
 }
+function contPressed(){const c=cur;if(!c||c.cont||c.fading||c.p.kind==='tone')return;c.cont=true;clearTimeout(c.timer);const b=$('#cont');b.classList.add('on');b.textContent='FORTSÄTTER'}
 function stopAll(fade){
   if(!cur)return;const c=cur;cur=null;clearTimeout(c.timer);cancelAnimationFrame(c.raf);
   try{c.h?.stop(fade)}catch{}try{c.x?.stop(fade)}catch{}
-  markOn(null);$('#prog').style.width='0';$('#nowl').textContent='Redo';$('#nows').textContent='Tryck på en knapp eller dess tangent. Mellanslag = stopp.';
+  markOn(null);const cb=$('#cont');cb.disabled=true;cb.classList.remove('on');cb.textContent='FORTSÄTT';$('#prog').style.width='0';$('#nowl').textContent='Redo';$('#nows').textContent='Tryck på en knapp eller dess tangent. Mellanslag = stopp.';
 }
 async function play(p){
   if(p.kind==='spotify'&&!p.uri&&Array.isArray(p.q)){msg(tok?'Låten hämtas från Spotify, prova igen om en stund.':'Logga in med Spotify under Inställningar så hämtas låten automatiskt.');if(tok)resolvePads();return}
@@ -462,8 +477,9 @@ async function play(p){
   }catch(e){if(cur===c)stopAll(0);msg(e.message);return}
   if(dur>0){
     const f=Math.min(p.fade||0,dur);
-    c.timer=setTimeout(()=>{if(cur===c){c.h.stop(f);setTimeout(()=>{if(cur===c)stopAll(0)},f*1000+50)}},(dur-f)*1000);
-    const tick=()=>{if(cur!==c)return;$('#prog').style.width=Math.min(100,(performance.now()-c.t0)/(dur*10))+'%';c.raf=requestAnimationFrame(tick)};tick();
+    c.timer=setTimeout(()=>{if(cur===c&&!c.cont){c.fading=true;$('#cont').disabled=true;c.h.stop(f);setTimeout(()=>{if(cur===c)stopAll(0)},f*1000+50)}},(dur-f)*1000);
+    if(p.kind!=='tone')$('#cont').disabled=false;
+    const tick=()=>{if(cur!==c)return;const el=(performance.now()-c.t0)/1000;if(c.cont){$('#prog').style.width='100%';const s='Spelar vidare · '+fmt(Math.floor(el));if($('#nows').textContent!==s)$('#nows').textContent=s}else $('#prog').style.width=Math.min(100,el/dur*100)+'%';c.raf=requestAnimationFrame(tick)};tick();
   }else{$('#prog').style.width='100%';if(c.h?.a)c.h.a.onended=()=>{if(cur===c)stopAll(0)}}
 }
 let lastStop=0;
@@ -518,12 +534,13 @@ $('#grid').addEventListener('click',e=>{
   if(editing)openEdit(p.id);else play(p);
 });
 $('#edit').onclick=()=>{editing=!editing;$('#edit').setAttribute('aria-pressed',editing);document.body.classList.toggle('editing',editing);render()};
-$('#stop').onclick=stopPressed;
+$('#stop').onclick=stopPressed;$('#cont').onclick=contPressed;
 $('#dev').onchange=()=>{cfg.device=$('#dev').value;save()};
 $('#dev').onfocus=loadDevices;
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key===' '||e.key==='Escape'){e.preventDefault();stopPressed();return}
+  if(e.key==='Enter'){e.preventDefault();contPressed();return}
   const p=cfg.pads.find(x=>x.key&&x.key.toLowerCase()===e.key.toLowerCase());
   if(p){e.preventDefault();if(!e.repeat)play(p)}
 });
@@ -600,6 +617,12 @@ async function boot(){
   else if(!cfg.clientId)msg('Arenaljuden under Signaler fungerar direkt. För Spotify-låtar: öppna Inställningar.',9000);
 }
 boot();
+/* ---------- Installera som app ---------- */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').classList.add('show')});
+addEventListener('appinstalled',()=>{instEv=null;$('#inst').classList.remove('show')});
+$('#inst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch{}instEv=null;$('#inst').classList.remove('show')};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
