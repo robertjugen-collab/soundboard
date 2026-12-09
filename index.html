@@ -158,7 +158,6 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
       <label class="f">Arenaljud<select id="pt"></select></label>
     </div>
 
-    <label class="chk" id="phw"><input type="checkbox" id="ph"> Målhorn samtidigt som låten</label>
     <div class="row">
       <label class="f">Start (m:ss)<input id="ps" inputmode="decimal" placeholder="0:00"></label>
       <label class="f">Längd (sek, 0 = hela)<input id="pd" inputmode="decimal" placeholder="15"></label>
@@ -207,16 +206,16 @@ const GROUPS=[['mal','Mål','#3d7bff'],['utv','Utvisning','#ffb347'],['inm','Inm
 const PRESET=2;
 const PT=()=>{$('#pg').innerHTML=GROUPS.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');$('#pt').innerHTML=['Horn','Signal','Orgel','Mässing','Trummor','Publik'].map(cat=>`<optgroup label="${cat}">`+SND.filter(s=>s[2]===cat).map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')+'</optgroup>').join('')};
 const DEF=()=>[
- {"group": "mal", "label": "Mål 1", "key": "1", "c": 0, "kind": "spotify", "q": ["Song 2", "Blur"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 2", "key": "2", "c": 1, "kind": "spotify", "q": ["Seven Nation Army", "The White Stripes"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 3", "key": "3", "c": 2, "kind": "spotify", "q": ["Sandstorm", "Darude"], "start": 0, "dur": 14, "fade": 2, "preHorn": true, "uri": "spotify:track:6Sy9BUbgFse0n0LPA5lwy5", "title": "Sandstorm", "artist": "Darude"},
- {"group": "mal", "label": "Mål 4", "key": "4", "c": 7, "kind": "spotify", "q": ["Hey Baby", "DJ Ötzi"], "start": 0, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 5", "key": "5", "c": 0, "kind": "spotify", "q": ["Kernkraft 400", "Zombie Nation"], "start": 15, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 6", "key": "6", "c": 1, "kind": "spotify", "q": ["Freed From Desire", "Gala"], "start": 45, "dur": 14, "fade": 2, "preHorn": true, "uri": "spotify:track:3u5N55tHf7hXATSQrjBh2q", "title": "Freed From Desire", "artist": "Gala"},
- {"group": "mal", "label": "Mål 7", "key": "7", "c": 2, "kind": "spotify", "q": ["Chelsea Dagger", "The Fratellis"], "start": 45, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 8", "key": "8", "c": 7, "kind": "spotify", "q": ["Mr. Brightside", "The Killers"], "start": 50, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 9", "key": "9", "c": 0, "kind": "spotify", "q": ["Levels", "Avicii"], "start": 35, "dur": 14, "fade": 2, "preHorn": true},
- {"group": "mal", "label": "Mål 10", "key": "0", "c": 1, "kind": "spotify", "q": ["Tsunami", "DVBBS"], "start": 30, "dur": 14, "fade": 2, "preHorn": true},
+ {"group": "mal", "label": "Mål 1", "key": "1", "c": 0, "kind": "spotify", "q": ["Song 2", "Blur"], "start": 0, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 2", "key": "2", "c": 1, "kind": "spotify", "q": ["Seven Nation Army", "The White Stripes"], "start": 0, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 3", "key": "3", "c": 2, "kind": "spotify", "q": ["Sandstorm", "Darude"], "start": 0, "dur": 14, "fade": 2, "uri": "spotify:track:6Sy9BUbgFse0n0LPA5lwy5", "title": "Sandstorm", "artist": "Darude"},
+ {"group": "mal", "label": "Mål 4", "key": "4", "c": 7, "kind": "spotify", "q": ["Hey Baby", "DJ Ötzi"], "start": 0, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 5", "key": "5", "c": 0, "kind": "spotify", "q": ["Kernkraft 400", "Zombie Nation"], "start": 15, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 6", "key": "6", "c": 1, "kind": "spotify", "q": ["Freed From Desire", "Gala"], "start": 45, "dur": 14, "fade": 2, "uri": "spotify:track:3u5N55tHf7hXATSQrjBh2q", "title": "Freed From Desire", "artist": "Gala"},
+ {"group": "mal", "label": "Mål 7", "key": "7", "c": 2, "kind": "spotify", "q": ["Chelsea Dagger", "The Fratellis"], "start": 45, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 8", "key": "8", "c": 7, "kind": "spotify", "q": ["Mr. Brightside", "The Killers"], "start": 50, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 9", "key": "9", "c": 0, "kind": "spotify", "q": ["Levels", "Avicii"], "start": 35, "dur": 14, "fade": 2},
+ {"group": "mal", "label": "Mål 10", "key": "0", "c": 1, "kind": "spotify", "q": ["Tsunami", "DVBBS"], "start": 30, "dur": 14, "fade": 2},
  {"group": "utv", "label": "Utvisning", "key": "q", "c": 5, "kind": "spotify", "q": ["Bad Boys", "Inner Circle"], "start": 0, "dur": 9, "fade": 1.5},
  {"group": "utv", "label": "Utvisning", "key": "w", "c": 5, "kind": "spotify", "q": ["Hit the Road Jack", "Ray Charles"], "start": 0, "dur": 9, "fade": 1.5},
  {"group": "utv", "label": "Utvisning", "key": "e", "c": 5, "kind": "spotify", "q": ["Should I Stay or Should I Go", "The Clash"], "start": 0, "dur": 9, "fade": 1.5, "uri": "spotify:track:39shmbIHICJ2Wxnk1fPSdz", "title": "Should I Stay or Should I Go", "artist": "The Clash"},
@@ -268,6 +267,7 @@ const DEF=()=>[
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let cfg=ls.get('sb.cfg',null)||{clientId:'',vol:90,device:'',pads:DEF(),preset:PRESET};
 if(cfg.preset!==PRESET&&!cfg.pads.some(p=>p.uri||p.fileName)){cfg.pads=DEF();cfg.preset=PRESET}
+for(const p of cfg.pads)delete p.preHorn;
 for(const p of cfg.pads)if(!p.group)p.group=p.kind==='tone'?'sig':/^mål/i.test(p.label||'')?'mal':'spel';
 const save=()=>ls.set('sb.cfg',cfg);save();
 let tok=ls.get('sb.tok',null);
@@ -470,7 +470,6 @@ async function play(p){
   $('#nowl').textContent=p.label;$('#nows').textContent=sub(p);
   let dur=p.dur;
   try{
-    if(p.preHorn&&p.kind!=='tone'){actx().resume();c.x=synth('goalhorn')}
     c.h=p.kind==='tone'?synth(p.tone):p.kind==='file'?await playFile(p):await playSpotify(p);
     if(cur!==c){c.h?.stop(0);return}
     if(p.kind==='tone'&&!dur)dur=c.h.len;
@@ -517,7 +516,7 @@ function padHtml(p){
   const pend=p.kind==='spotify'&&!p.uri&&Array.isArray(p.q);
   const empty=(p.kind==='spotify'&&!p.uri&&!pend)||(p.kind==='file'&&!p.fileName);
   const main=pend?p.q[0]:empty?(p.kind==='file'?'Välj fil':'Välj låt'):p.kind==='spotify'?(p.title||'Spotify-låt'):p.kind==='file'?p.fileName.replace(/\.[a-z0-9]+$/i,''):(p.label||sub(p));
-  const small=pend?p.q[1]+' · hämtas vid inloggning':empty?'':p.kind==='tone'?(p.dur?p.dur+' s':''):[p.kind==='spotify'?p.artist:'',len(p),p.preHorn?'+ horn':''].filter(Boolean).join(' · ');
+  const small=pend?p.q[1]+' · hämtas vid inloggning':empty?'':p.kind==='tone'?(p.dur?p.dur+' s':''):[p.kind==='spotify'?p.artist:'',len(p)].filter(Boolean).join(' · ');
   return `<button class="pad${empty?' empty':''}" data-id="${esc(p.id)}" style="--c:${COLORS[(p.c||0)%COLORS.length]}"><span class="l">${esc(p.kind==='tone'?sndInfo(p.tone)[2]:(p.label||'Namnlös'))}</span>${p.key?`<span class="k">${esc(p.key.toUpperCase())}</span>`:''}<span class="t">${esc(main)}</span><span class="s">${esc(small)}</span></button>`;
 }
 function render(){
@@ -549,12 +548,12 @@ document.addEventListener('keydown',e=>{
 let ed=null;
 const ped=$('#ped');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-function setKind(k){ed.kind=k;document.querySelectorAll('#pkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#kspot').hidden=k!=='spotify';$('#kfile').hidden=k!=='file';$('#ktone').hidden=k!=='tone';$('#pnow').hidden=k!=='spotify';$('#phw').hidden=k==='tone'}
+function setKind(k){ed.kind=k;document.querySelectorAll('#pkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#kspot').hidden=k!=='spotify';$('#kfile').hidden=k!=='file';$('#ktone').hidden=k!=='tone';$('#pnow').hidden=k!=='spotify'}
 function showPick(){$('#ppick').textContent=ed.uri?`Vald: ${ed.title||ed.uri}${ed.artist?' – '+ed.artist:''}`:'Ingen låt vald';$('#pfn').textContent=ed.newFile?ed.newFile.name:(ed.fileName||'Ingen fil vald')}
 function openEdit(id){
   const p=cfg.pads.find(x=>x.id===id);ed={...p};
   $('#pedh').textContent=p.label?'Redigera '+p.label:'Redigera knapp';
-  $('#pl').value=p.label||'';$('#pg').value=p.group||'spel';$('#pk').value=p.key||'';$('#ps').value=fmt(p.start||0);$('#pd').value=p.dur??0;$('#pfd').value=p.fade??0;$('#pt').value=ALIAS[p.tone]||p.tone||'goalhorn';$('#ph').checked=!!p.preHorn;$('#q').value='';$('#res').innerHTML='';$('#pf').value='';
+  $('#pl').value=p.label||'';$('#pg').value=p.group||'spel';$('#pk').value=p.key||'';$('#ps').value=fmt(p.start||0);$('#pd').value=p.dur??0;$('#pfd').value=p.fade??0;$('#pt').value=ALIAS[p.tone]||p.tone||'goalhorn';$('#q').value='';$('#res').innerHTML='';$('#pf').value='';
   $('#psw').innerHTML=COLORS.map((c,i)=>`<button style="--c:${c}" data-i="${i}" aria-label="Färg ${i+1}" aria-pressed="${i===p.c}"></button>`).join('');
   setKind(p.kind);showPick();
   if(!tok)$('#res').innerHTML='<p class="hint">Logga in med Spotify under Inställningar för att söka låtar.</p>';
@@ -575,7 +574,7 @@ async function search(){
 }
 $('#res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=found[+b.dataset.i];ed.uri=t.uri;ed.title=t.name;ed.artist=(t.artists||[]).map(a=>a.name).join(', ');showPick();if(!$('#pl').value||$('#pl').value==='Ny knapp')$('#pl').value=t.name;if(+$('#pd').value===0&&$('#pg').value==='mal')$('#pd').value=15};
 $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){ed.newFile=f;showPick()}};
-const readForm=()=>({...ed,label:$('#pl').value.trim()||'Namnlös',group:$('#pg').value,key:$('#pk').value.trim().slice(0,1),start:parseT($('#ps').value),dur:Math.max(0,parseT($('#pd').value)),fade:Math.max(0,parseT($('#pfd').value)),tone:$('#pt').value,preHorn:$('#ph').checked});
+const readForm=()=>({...ed,label:$('#pl').value.trim()||'Namnlös',group:$('#pg').value,key:$('#pk').value.trim().slice(0,1),start:parseT($('#ps').value),dur:Math.max(0,parseT($('#pd').value)),fade:Math.max(0,parseT($('#pfd').value)),tone:$('#pt').value});
 $('#ptest').onclick=async()=>{const p=readForm();if(p.kind==='file'&&p.newFile){if(urlCache[p.id])URL.revokeObjectURL(urlCache[p.id]);urlCache[p.id]=URL.createObjectURL(p.newFile);p.fileName=p.newFile.name}play(p)};
 $('#pnow').onclick=async()=>{try{const s=await api('/me/player');if(!s?.item)throw new Error('Inget spelas i Spotify just nu.');$('#ps').value=fmt(Math.round(s.progress_ms/100)/10);if(!ed.uri||ed.uri!==s.item.uri){ed.uri=s.item.uri;ed.title=s.item.name;ed.artist=s.item.artists.map(a=>a.name).join(', ');showPick()}}catch(e){msg(e.message)}};
 $('#psave').onclick=async()=>{
