@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796941685758,
+ "updated": 1796941727431,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1382,10 +1382,13 @@
    "key": "",
    "c": 4,
    "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "tone": "goalhorn",
+   "start": 48,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:6jLgqBgojOKJCf1ycnoubN",
+   "title": "Slipsen på huvet",
+   "artist": "DJ Özzi"
   }
  ]
 }
