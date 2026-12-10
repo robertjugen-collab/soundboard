@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796939867161,
+ "updated": 1796940482650,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1344,6 +1344,18 @@
    "uri": "spotify:track:5aIfLbdgkbH7NbQryd1poB",
    "title": "Samba de Janeiro",
    "artist": "Bellini"
+  },
+  {
+   "id": "pmxi3yu6y",
+   "group": "mal",
+   "label": "Mål 27",
+   "key": "",
+   "c": 2,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
