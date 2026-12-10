@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796935254880,
+ "updated": 1796935330451,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1263,7 +1263,7 @@
    "c": 4,
    "kind": "spotify",
    "tone": "goalhorn",
-   "start": 0,
+   "start": 6,
    "dur": 100,
    "fade": 2,
    "uri": "spotify:track:0KwqP13BnZMIycfxnqWtK1",
