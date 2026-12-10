@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796939339555,
+ "updated": 1796939412646,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1322,10 +1322,13 @@
    "key": "",
    "c": 0,
    "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "tone": "goalhorn",
+   "start": 44.5,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:01FLc163t7XIEaiCQMUJ2i",
+   "title": "Uno Dos Tres Shurda",
+   "artist": "Anis Don Demina"
   }
  ]
 }
