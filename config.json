@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796938959463,
+ "updated": 1796939139657,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1299,6 +1299,18 @@
    "uri": "spotify:track:0xrkyEMkG4dVa5OMLQZOX8",
    "title": "Engel",
    "artist": "Rammstein"
+  },
+  {
+   "id": "pmxi361xk",
+   "group": "mal",
+   "label": "Mål 24",
+   "key": "",
+   "c": 7,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
