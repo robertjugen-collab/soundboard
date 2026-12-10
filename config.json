@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796938564099,
+ "updated": 1796938609507,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1277,10 +1277,13 @@
    "key": "",
    "c": 5,
    "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "tone": "goalhorn",
+   "start": 13,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:3YwOh5FSxwhRnvO1yGduEi",
+   "title": "Riverside - Radio Mix",
+   "artist": "Sidney Samson"
   }
  ]
 }
