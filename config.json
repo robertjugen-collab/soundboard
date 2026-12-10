@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796900914581,
+ "updated": 1796913434663,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1239,6 +1239,18 @@
    "uri": "spotify:track:4wlxXre2tjcc1INh2Z3i5b",
    "title": "Maria (I Like It Loud)",
    "artist": "Scooter"
+  },
+  {
+   "id": "pmxhnv3tz",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 3,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
