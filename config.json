@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796935971532,
+ "updated": 1796938564099,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1269,6 +1269,18 @@
    "uri": "spotify:track:0KwqP13BnZMIycfxnqWtK1",
    "title": "Te quiero puta!",
    "artist": "Rammstein"
+  },
+  {
+   "id": "pmxi2tptv",
+   "group": "mal",
+   "label": "Mål 22",
+   "key": "",
+   "c": 5,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
