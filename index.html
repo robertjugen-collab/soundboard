@@ -577,7 +577,7 @@ async function search(){
   try{
     if(m){const t=await api('/tracks/'+m[1]).catch(()=>null);found=[t||{uri:'spotify:track:'+m[1],name:'Spotify-låt',artists:[],album:{images:[]}}]}
     else{const j=await api('/search?'+new URLSearchParams({q,type:'track',limit:10}));found=j?.tracks?.items||[]}
-    $('#res').innerHTML=found.map((t,i)=>{const img=t.album?.images?.at(-1)?.url;return `<button data-i="${i}">${img?`<img src="${esc(img)}" alt="">`:''}<span><b>${esc(t.name)}</b><small>${esc((t.artists||[]).map(a=>a.name).join(', '))} · ${esc(fmt((t.duration_ms||0)/1000))}</small></span></button>`}).join('')||'<p class="hint">Inga träffar.</p>';
+    $('#res').innerHTML=found.map((t,i)=>{const img=t.album?.images?.at(-1)?.url;return `<button data-i="${i}">${img?`<img src="${esc(img)}" alt="">`:''}<span><b>${esc(t.name)}</b><small>${esc((t.artists||[]).map(a=>a.name).join(', '))} · ${esc(fmt(Math.round((t.duration_ms||0)/1000)))}</small></span></button>`}).join('')||'<p class="hint">Inga träffar.</p>';
   }catch(e){$('#res').innerHTML=`<p class="hint">${esc(e.message)}</p>`}
 }
 $('#res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=found[+b.dataset.i];ed.uri=t.uri;ed.title=t.name;ed.artist=(t.artists||[]).map(a=>a.name).join(', ');showPick();if(!$('#pl').value||$('#pl').value==='Ny knapp')$('#pl').value=t.name;if(+$('#pd').value===0&&$('#pg').value==='mal')$('#pd').value=15};
