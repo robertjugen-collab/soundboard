@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796940482650,
+ "updated": 1796940519362,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1352,10 +1352,13 @@
    "key": "",
    "c": 2,
    "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "tone": "goalhorn",
+   "start": 30,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:2vIhaxYoCQfUkSqD86Ka4t",
+   "title": "BA RA TA (HARD TECHNO)",
+   "artist": "SOX"
   }
  ]
 }
