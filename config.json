@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796935536307,
+ "updated": 1796935913418,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1069,7 +1069,7 @@
    "kind": "spotify",
    "tone": "goalhorn",
    "start": 0,
-   "dur": 30,
+   "dur": 45,
    "fade": 2,
    "uri": "spotify:track:04zrPERrSO4CfyargthKJ9",
    "title": "Bla Bla Bla",
