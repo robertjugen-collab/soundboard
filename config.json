@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796941189579,
+ "updated": 1796941685758,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1374,6 +1374,18 @@
    "uri": "spotify:track:0Ja4hLKiUSw01E01pJ1yGr",
    "title": "Breathe",
    "artist": "The Prodigy"
+  },
+  {
+   "id": "pmxi4omil",
+   "group": "mal",
+   "label": "Mål 29",
+   "key": "",
+   "c": 4,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
