@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796941727431,
+ "updated": 1796944698726,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1389,6 +1389,18 @@
    "uri": "spotify:track:6jLgqBgojOKJCf1ycnoubN",
    "title": "Slipsen på huvet",
    "artist": "DJ Özzi"
+  },
+  {
+   "id": "pmxi6h7c6",
+   "group": "mal",
+   "label": "Mål 30",
+   "key": "",
+   "c": 5,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
