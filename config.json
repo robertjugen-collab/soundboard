@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796935330451,
+ "updated": 1796935536307,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -33,7 +33,7 @@
     "Seven Nation Army",
     "The White Stripes"
    ],
-   "start": 0,
+   "start": 1,
    "dur": 30,
    "fade": 2,
    "uri": "spotify:track:3dPQuX8Gs42Y7b454ybpMR",
