@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796939823487,
+ "updated": 1796939867161,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1337,10 +1337,13 @@
    "key": "",
    "c": 1,
    "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "tone": "goalhorn",
+   "start": 29,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:5aIfLbdgkbH7NbQryd1poB",
+   "title": "Samba de Janeiro",
+   "artist": "Bellini"
   }
  ]
 }
