@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796899149512,
+ "updated": 1796899155731,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1221,18 +1221,6 @@
    "uri": "spotify:track:7037bX3jdaUWUAXL12CHGy",
    "title": "Sarà perché ti amo",
    "artist": "Ricchi E Poveri"
-  },
-  {
-   "id": "pmxhfcxc7",
-   "group": "tim",
-   "label": "Ny knapp",
-   "key": "",
-   "c": 2,
-   "kind": "spotify",
-   "tone": "horn",
-   "start": 0,
-   "dur": 10,
-   "fade": 2
   }
  ]
 }
