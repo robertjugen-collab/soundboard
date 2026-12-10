@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796939181929,
+ "updated": 1796939339555,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1314,6 +1314,18 @@
    "uri": "spotify:track:6Fjzr6r9HONbr1ZHeukPVk",
    "title": "That Acid - Dimension & Subsonic Remix",
    "artist": "Marie Vaunt, Dimension, Subsonic"
+  },
+  {
+   "id": "pmxi3ac6b",
+   "group": "mal",
+   "label": "Mål 25",
+   "key": "",
+   "c": 0,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
