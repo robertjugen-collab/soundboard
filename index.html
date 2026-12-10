@@ -191,7 +191,14 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
     <label class="f">Volym för ljudfiler och signaler<input type="range" id="vol" min="0" max="100"></label>
     <label class="f">Säkerhetskopia av knapparna (kopiera och spara, eller klistra in och läs in)<textarea id="exp" rows="5" spellcheck="false"></textarea></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="expc">Kopiera</button><button class="btn" id="expd">Ladda ner</button><button class="btn" id="impb">Läs in</button><button class="btn d" id="reset">Återställ standardknappar</button></div>
-    <p class="hint">Ljudfiler sparas bara i den här webbläsaren och följer inte med säkerhetskopian.</p>
+    <p class="hint">Egna ljudfiler sparas bara i den här webbläsaren och följer inte med säkerhetskopian eller GitHub.</p>
+    <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px">
+      <p class="hint" style="color:var(--ink)"><b>Spara knapparna på GitHub</b> – då får alla enheter samma låtar, starttider och längder. Enheter utan nyckel hämtar knapparna men kan inte spara.</p>
+      <label class="f">GitHub-repo<input id="ghr" autocomplete="off" spellcheck="false" placeholder="ägare/repo"></label>
+      <label class="f">GitHub-nyckel (fine-grained token med skrivrätt till repot)<input id="ght" type="password" autocomplete="off" spellcheck="false"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="ghpush">Spara till GitHub nu</button><button class="btn" id="ghpull">Hämta från GitHub</button></div>
+      <p class="hint" id="ghs"></p>
+    </div>
     <p class="hint">Spara som app: i Chrome eller Edge på dator eller Android, tryck "Installera app" uppe till höger (eller installera-ikonen i adressfältet). På iPhone/iPad: öppna sidan i Safari, tryck Dela och välj "Lägg till på hemskärmen".</p>
   </div>
 </dialog>
@@ -269,7 +276,8 @@ let cfg=ls.get('sb.cfg',null)||{clientId:'',vol:90,device:'',pads:DEF(),preset:P
 if(cfg.preset!==PRESET&&!cfg.pads.some(p=>p.uri||p.fileName)){cfg.pads=DEF();cfg.preset=PRESET}
 for(const p of cfg.pads)delete p.preHorn;
 for(const p of cfg.pads)if(!p.group)p.group=p.kind==='tone'?'sig':/^mål/i.test(p.label||'')?'mal':'spel';
-const save=()=>ls.set('sb.cfg',cfg);save();
+let padsSnap=null;
+const save=()=>{const j=JSON.stringify([cfg.pads,cfg.clientId]);if(padsSnap!==null&&j!==padsSnap){cfg.updated=Date.now();queueSync()}padsSnap=j;ls.set('sb.cfg',cfg)};save();
 let tok=ls.get('sb.tok',null);
 const REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
 const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
@@ -589,7 +597,7 @@ $('#pleft').onclick=()=>move(-1);$('#pright').onclick=()=>move(1);
 
 /* ---------- Inställningar ---------- */
 const strip=()=>JSON.stringify({version:1,pads:cfg.pads.map(({newFile,...p})=>p)},null,1);
-$('#setb').onclick=()=>{$('#cid').value=cfg.clientId||'';$('#ruri').textContent=REDIR;$('#vol').value=cfg.vol??90;$('#exp').value=strip();$('#set').showModal()};
+$('#setb').onclick=()=>{$('#ghr').value=ghRepo();$('#ght').value=ghTok;$('#cid').value=cfg.clientId||'';$('#ruri').textContent=REDIR;$('#vol').value=cfg.vol??90;$('#exp').value=strip();$('#set').showModal()};
 const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='Kopierat';setTimeout(()=>b.textContent=o,1500)}catch{msg('Kunde inte kopiera – markera texten och kopiera själv.')}};
 $('#cpy').onclick=e=>copy(REDIR,e.target);
 $('#expc').onclick=e=>copy($('#exp').value,e.target);
@@ -602,8 +610,64 @@ $('#logout').onclick=()=>{logout();$('#set').close()};
 $('#cid').onchange=()=>{cfg.clientId=$('#cid').value.trim();save()};
 
 /* ---------- Start ---------- */
+/* ---------- Synka knapparna med GitHub ---------- */
+const GHFILE='config.json';
+const ghDefault=()=>{const h=location.hostname;if(!h.endsWith('.github.io'))return'';const o=h.split('.')[0],r=location.pathname.split('/')[1];return o+'/'+(r||h)};
+const ghRepo=()=>(cfg.ghRepo||ghDefault()).trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');
+let ghTok=ls.get('sb.ghtok','');
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const ghStat=t=>{const e=$('#ghs');if(e)e.textContent=t};
+const ghHead=auth=>({Accept:'application/vnd.github+json',...(auth&&ghTok?{Authorization:'Bearer '+ghTok}:{})});
+async function ghGet(auth){
+  const r=await fetch(`https://api.github.com/repos/${ghRepo()}/contents/${GHFILE}`,{headers:ghHead(auth),cache:'no-store'});
+  if(r.status===404)return{sha:null,data:null};
+  if(!r.ok)throw new Error(r.status===403?'GitHub tillfälligt spärrad (för många anrop), prova igen om en stund.':'GitHub svarade '+r.status);
+  const j=await r.json();let data=null;try{data=JSON.parse(b64d(j.content))}catch{}return{sha:j.sha,data};
+}
+const ghPayload=()=>({version:1,updated:cfg.updated||Date.now(),clientId:cfg.clientId||'',pads:cfg.pads.map(({newFile,...p})=>p)});
+let ghTimer=null,ghBusy=false;
+function queueSync(){if(!ghTok||!ghRepo())return;clearTimeout(ghTimer);ghStat('Ändringar väntar på att sparas till GitHub …');ghTimer=setTimeout(syncPush,2500)}
+async function syncPush(manual){
+  if(!ghRepo()){msg('Ange vilket GitHub-repo som ska användas under Inställningar.');return}
+  if(!ghTok){msg('Lägg in en GitHub-nyckel under Inställningar för att kunna spara.');return}
+  if(ghBusy){queueSync();return}ghBusy=true;
+  try{
+    ghStat('Sparar till GitHub …');
+    const{sha,data}=await ghGet(true);
+    if(!manual&&data&&data.updated>(cfg.updated||0)){ghBusy=false;await syncPull(true);return}
+    const r=await fetch(`https://api.github.com/repos/${ghRepo()}/contents/${GHFILE}`,{method:'PUT',headers:{...ghHead(true),'Content-Type':'application/json'},
+      body:JSON.stringify({message:'Uppdatera knappar från soundboarden',content:b64e(JSON.stringify(ghPayload(),null,1)),...(sha?{sha}:{})})});
+    if(!r.ok){const t=await r.json().catch(()=>({}));throw new Error(r.status===401?'GitHub-nyckeln är ogiltig eller har gått ut.':r.status===403||r.status===404?'GitHub-nyckeln saknar skrivrätt till repot.':r.status===409?'Krock med en annan enhet, försöker igen.':'Kunde inte spara till GitHub: '+(t.message||r.status))}
+    ghStat('Sparat till GitHub '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));if(manual)msg('Knapparna är sparade till GitHub.');
+  }catch(e){ghStat(e.message);msg(e.message)}
+  ghBusy=false;
+}
+async function syncPull(manual){
+  if(!ghRepo())return;
+  try{
+    const{data}=await ghGet(!!ghTok);
+    if(!data||!Array.isArray(data.pads)){if(manual)msg('Det finns inga sparade knappar på GitHub än.');else if(ghTok)queueSync();return}
+    const remoteNewer=data.updated>(cfg.updated||0);
+    if(remoteNewer||manual){
+      cfg.pads=data.pads.filter(p=>p&&p.id&&p.kind);cfg.updated=data.updated;if(data.clientId&&!cfg.clientId)cfg.clientId=data.clientId;
+      padsSnap=JSON.stringify([cfg.pads,cfg.clientId]);ls.set('sb.cfg',cfg);if(!cur)render();
+      ghStat('Hämtat från GitHub '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
+      if(manual||remoteNewer)msg('Knapparna är uppdaterade från GitHub.',4000);
+      if(tok)resolvePads();
+    }else if(data.updated<(cfg.updated||0)&&ghTok)queueSync();
+    else ghStat('Samma knappar som på GitHub');
+  }catch(e){ghStat(e.message);if(manual)msg(e.message)}
+}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!cur)syncPull()});
+$('#ghr').onchange=()=>{cfg.ghRepo=$('#ghr').value.trim();ls.set('sb.cfg',cfg)};
+$('#ght').onchange=()=>{ghTok=$('#ght').value.trim();ls.set('sb.ghtok',ghTok);if(ghTok)syncPush()};
+$('#ghpush').onclick=()=>syncPush(true);
+$('#ghpull').onclick=()=>syncPull(true);
+
 async function boot(){
   PT();render();setStatus();
+  await Promise.race([syncPull(),sleep(4000)]);
   const qs=new URLSearchParams(location.search);
   if(qs.get('code')||qs.get('error')){
     history.replaceState(null,'',REDIR);
