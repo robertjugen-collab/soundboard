@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796934773988,
+ "updated": 1796935238733,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1254,6 +1254,18 @@
    "uri": "spotify:track:5awDvzxWfd53SSrsRZ8pXO",
    "title": "Du hast",
    "artist": "Rammstein"
+  },
+  {
+   "id": "pmxi0ufyl",
+   "group": "mal",
+   "label": "Mål 21",
+   "key": "",
+   "c": 4,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
