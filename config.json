@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796938609507,
+ "updated": 1796938879562,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1284,6 +1284,18 @@
    "uri": "spotify:track:3YwOh5FSxwhRnvO1yGduEi",
    "title": "Riverside - Radio Mix",
    "artist": "Sidney Samson"
+  },
+  {
+   "id": "pmxi30h8q",
+   "group": "mal",
+   "label": "Mål 23",
+   "key": "",
+   "c": 6,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
