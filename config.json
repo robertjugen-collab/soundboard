@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974584499,
+ "updated": 1796974595676,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1251,6 +1251,22 @@
    "label": "Spellista",
    "key": "",
    "c": 0,
+   "kind": "playlist",
+   "shuffle": true,
+   "start": 0,
+   "dur": 0,
+   "fade": 2,
+   "uri": "spotify:playlist:2htaUjmQEKQ9FznIkReCAn",
+   "title": "Rånäscupen 2025",
+   "owner": "Johan Hallin",
+   "total": 20
+  },
+  {
+   "id": "pmxio9zyz",
+   "group": "list",
+   "label": "Spellista",
+   "key": "",
+   "c": 1,
    "kind": "playlist",
    "shuffle": true,
    "start": 0,
