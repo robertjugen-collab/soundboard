@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974506514,
+ "updated": 1796974523539,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1239,7 +1239,11 @@
    "shuffle": true,
    "start": 0,
    "dur": 0,
-   "fade": 2
+   "fade": 2,
+   "uri": "spotify:playlist:1ZUcQhKnfTdR7dufHfa72n",
+   "title": "Innebandy pepp  2026-2027",
+   "owner": "Mr William",
+   "total": 141
   }
  ]
 }
