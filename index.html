@@ -101,7 +101,7 @@ main{padding:8px max(3vw,14px) 28px}
 </style>
 <main>
   <div id="grid"></div>
-  <p class="foot">Kortkommandon: knappens tangent spelar klippet, Enter låter klippet spela vidare tills du stoppar, mellanslag eller Esc tonar ner och stoppar, tryck stopp två gånger för tvärstopp. Ett nytt klipp stoppar alltid det som spelas.</p>
+  <p class="foot">Kortkommandon: knappens tangent spelar klippet, Enter låter klippet spela vidare tills du stoppar (eller hoppar till nästa låt när en spellista spelas), mellanslag eller Esc tonar ner och stoppar, tryck stopp två gånger för tvärstopp. Ett nytt klipp stoppar alltid det som spelas.</p>
 </main>
 
 <style>
@@ -128,6 +128,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .pick{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--court) 12%,transparent);font-size:15px}
 .hint{font-size:14px;color:var(--mute);margin:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--court)}
+.add.show{display:block}
 .copy{display:flex;gap:8px}.copy code{flex:1;padding:10px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line);font-size:14px;overflow-wrap:anywhere}
 ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
 [hidden]{display:none!important}
@@ -143,7 +144,7 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
       <label class="f">Tangent<input id="pk" maxlength="1" placeholder="t.ex. 1"></label>
     </div>
     <div class="sw" id="psw" aria-label="Färg"></div>
-    <div class="tabs" id="pkind"><button data-k="spotify">Spotify</button><button data-k="file">Ljudfil</button><button data-k="tone">Inbyggd signal</button></div>
+    <div class="tabs" id="pkind"><button data-k="spotify">Spotify</button><button data-k="file">Ljudfil</button><button data-k="playlist">Spellista</button></div>
 
     <div id="kspot" class="db" style="padding:0">
       <input type="search" id="q" placeholder="Sök låt eller klistra in Spotify-länk" aria-label="Sök på Spotify">
@@ -154,11 +155,15 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
       <label class="f">MP3/WAV/OGG från datorn<input type="file" id="pf" accept="audio/*"></label>
       <div class="pick" id="pfn">Ingen fil vald</div>
     </div>
-    <div id="ktone" class="db" style="padding:0">
-      <label class="f">Arenaljud<select id="pt"></select></label>
+    <div id="klist" class="db" style="padding:0">
+      <div id="lscope" class="pick" hidden>För att visa dina spellistor behöver appen en ny behörighet från Spotify.<br><button class="btn p" id="relog" style="margin-top:8px">Logga in med Spotify igen</button></div>
+      <input type="search" id="lq" placeholder="Filtrera, eller klistra in länk till spellista" aria-label="Spellistor">
+      <div class="res" id="lres"></div>
+      <div class="pick" id="lpick">Ingen spellista vald</div>
+      <label class="chk"><input type="checkbox" id="lsh" checked> Blanda låtarna (börjar på en slumpad låt)</label>
     </div>
 
-    <div class="row">
+    <div class="row" id="trow">
       <label class="f">Start (m:ss)<input id="ps" inputmode="decimal" placeholder="0:00"></label>
       <label class="f">Längd (sek, 0 = hela)<input id="pd" inputmode="decimal" placeholder="15"></label>
       <label class="f">Nedtoning (sek)<input id="pfd" inputmode="decimal" placeholder="2"></label>
@@ -209,9 +214,9 @@ ol.steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3d7bff','#9b5cff','#22d3a6','#e04bd6','#f4f4ff','#ffb347','#ff3d6e','#5ad1ff'];
-const GROUPS=[['mal','Mål','#3d7bff'],['utv','Utvisning','#ffb347'],['inm','Inmarsch','#9b5cff'],['tim','Timeout och paus','#5ad1ff'],['rad','Räddning och powerplay','#22d3a6'],['seg','Seger','#f4f4ff'],['spel','Övrigt','#e04bd6'],['sig','Signaler','#ff3d6e']];
+const GROUPS=[['mal','Mål','#3d7bff'],['utv','Utvisning','#ffb347'],['inm','Inmarsch','#9b5cff'],['tim','Timeout och paus','#5ad1ff'],['rad','Räddning och powerplay','#22d3a6'],['seg','Seger','#f4f4ff'],['spel','Övrigt','#e04bd6'],['list','Spellistor','#22d3a6']];
 const PRESET=2;
-const PT=()=>{$('#pg').innerHTML=GROUPS.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');$('#pt').innerHTML=['Horn','Signal','Orgel','Mässing','Trummor','Publik'].map(cat=>`<optgroup label="${cat}">`+SND.filter(s=>s[2]===cat).map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')+'</optgroup>').join('')};
+const PT=()=>{$('#pg').innerHTML=GROUPS.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('')};
 const DEF=()=>[
  {"group": "mal", "label": "Mål 1", "key": "1", "c": 0, "kind": "spotify", "q": ["Song 2", "Blur"], "start": 0, "dur": 14, "fade": 2},
  {"group": "mal", "label": "Mål 2", "key": "2", "c": 1, "kind": "spotify", "q": ["Seven Nation Army", "The White Stripes"], "start": 0, "dur": 14, "fade": 2},
@@ -253,34 +258,19 @@ const DEF=()=>[
  {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["Don't Stop Believin'", "Journey"], "start": 0, "dur": 0, "fade": 4},
  {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["Don't Stop Me Now", "Queen"], "start": 30, "dur": 0, "fade": 4},
  {"group": "seg", "label": "Seger", "key": "", "c": 7, "kind": "spotify", "q": ["We Are The Champions", "Queen"], "start": 60, "dur": 0, "fade": 4},
- {group:'sig',label:'Målhorn',key:'a',c:6,kind:'tone',tone:'goalhorn',start:0,dur:0,fade:0},
- {group:'sig',label:'Dubbelt målhorn',key:'s',c:6,kind:'tone',tone:'goalhorn2',start:0,dur:0,fade:0},
- {group:'sig',label:'Lufthorn',key:'d',c:5,kind:'tone',tone:'airhorn',start:0,dur:0,fade:0},
- {group:'sig',label:'Periodsummer',key:'f',c:5,kind:'tone',tone:'buzzer',start:0,dur:0,fade:0},
- {group:'sig',label:'Målsiren',key:'g',c:6,kind:'tone',tone:'siren',start:0,dur:0,fade:0},
- {group:'sig',label:'Charge!',key:'h',c:1,kind:'tone',tone:'charge',start:0,dur:0,fade:0},
- {group:'sig',label:'Stegring',key:'j',c:1,kind:'tone',tone:'climb',start:0,dur:0,fade:0},
- {group:'sig',label:"Let's go",key:'k',c:1,kind:'tone',tone:'letsgo',start:0,dur:0,fade:0},
- {group:'sig',label:'Försvar!',key:'l',c:1,kind:'tone',tone:'defense',start:0,dur:0,fade:0},
- {group:'sig',label:'Bergakungen',key:'z',c:1,kind:'tone',tone:'mountain',start:0,dur:0,fade:0},
- {group:'sig',label:'Ball Game',key:'x',c:1,kind:'tone',tone:'ballgame',start:0,dur:0,fade:0},
- {group:'sig',label:'Sorglig trombon',key:'c',c:5,kind:'tone',tone:'sad',start:0,dur:0,fade:0},
- {group:'sig',label:'Klapptakt',key:'v',c:2,kind:'tone',tone:'claps',start:0,dur:0,fade:0},
- {group:'sig',label:'Drivande trumma',key:'b',c:2,kind:'tone',tone:'drive',start:0,dur:0,fade:0},
- {group:'sig',label:'Trumvirvel',key:'n',c:2,kind:'tone',tone:'drumroll',start:0,dur:0,fade:0},
- {group:'sig',label:'Publikjubel',key:'m',c:2,kind:'tone',tone:'crowd',start:0,dur:0,fade:0}
 ].map((p,i)=>({id:'p'+Date.now().toString(36)+i,...p}));
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let cfg=ls.get('sb.cfg',null)||{clientId:'',vol:90,device:'',pads:DEF(),preset:PRESET};
 if(cfg.preset!==PRESET&&!cfg.pads.some(p=>p.uri||p.fileName)){cfg.pads=DEF();cfg.preset=PRESET}
+cfg.pads=cfg.pads.filter(p=>p.kind!=='tone');
 for(const p of cfg.pads)delete p.preHorn;
-for(const p of cfg.pads)if(!p.group)p.group=p.kind==='tone'?'sig':/^mål/i.test(p.label||'')?'mal':'spel';
+for(const p of cfg.pads)if(!p.group)p.group=/^mål/i.test(p.label||'')?'mal':'spel';
 let padsSnap=null;
 const save=()=>{const j=JSON.stringify([cfg.pads,cfg.clientId]);if(padsSnap!==null&&j!==padsSnap){cfg.updated=Date.now();queueSync()}padsSnap=j;ls.set('sb.cfg',cfg)};save();
 let tok=ls.get('sb.tok',null);
 const REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
-const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
 
 const msg=(t,ms=6000)=>{const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.classList.remove('show'),ms)};
 const fmt=s=>{s=+s||0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+(s%1?(''+(s%1).toFixed(1)).slice(1):'')};
@@ -297,7 +287,7 @@ const fileDel=id=>idb('readwrite',s=>s.delete(id)).catch(()=>{});
 /* ---------- Spotify-inloggning (PKCE) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function login(){
-  cfg.clientId=$('#cid').value.trim();save();
+  cfg.clientId=($('#cid').value||cfg.clientId||'').trim();save();
   if(!cfg.clientId){msg('Klistra in Client ID från Spotify-appen först.');return}
   if(location.protocol!=='https:'&&!/^127\.|^\[::1\]/.test(location.hostname)){msg('Spotify kräver att sidan körs från en https-adress (t.ex. GitHub Pages).',0);return}
   const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
@@ -308,7 +298,7 @@ async function login(){
 async function tokenReq(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.clientId,...body})});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Inloggningen misslyckades');
-  tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000};ls.set('sb.tok',tok);return tok.a;
+  tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000,s:j.scope||tok?.s||''};ls.set('sb.tok',tok);return tok.a;
 }
 let refreshing=null;
 async function getToken(){
@@ -359,88 +349,6 @@ let ac=null;const actx=()=>ac||(ac=new (window.AudioContext||window.webkitAudioC
 let cur=null,urlCache={};
 const vol=()=>(cfg.vol??90)/100;
 
-/* ---------- Arenaljud (syntetiserade i webbläsaren) ---------- */
-const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const N=s=>{if(typeof s==='number')return s;const m=s.match(/^([A-G])([#b]?)(-?\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
-const m2f=m=>440*2**((m-69)/12);
-let noiseB=null;
-function synth(kind){
-  const c=actx(),t0=c.currentTime+.04,srcs=[];
-  const master=c.createGain();master.gain.value=vol();
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.attack.value=.002;const lim=c.createGain();lim.gain.value=.78;
-  master.connect(comp).connect(lim).connect(c.destination);
-  const bus=c.createGain();bus.gain.value=.8;bus.connect(master);
-  if(!noiseB){noiseB=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  const shaper=k=>{const w=c.createWaveShaper(),n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;cv[i]=(1+k)*x/(1+k*Math.abs(x))}w.curve=cv;return w};
-  const filt=(type,f,q=.7)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b};
-  const osc=(type,f,t,end,dest,det=0)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;o.connect(dest);o.start(t);o.stop(end);srcs.push(o);return o};
-  const env=(t,len,peak,a=.02,r=.1,dest=bus)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,Math.max(t+a,t+len-.02));g.gain.linearRampToValueAtTime(0,t+len+r);g.connect(dest);return g};
-  const noise=(t,len,dest)=>{const n=c.createBufferSource();n.buffer=noiseB;n.loop=true;n.connect(dest);n.start(t,Math.random()*1.5);n.stop(t+len);srcs.push(n);return n};
-  let lfoG=null;
-  const vib=()=>{if(lfoG)return lfoG;const l=c.createOscillator();l.frequency.value=6.3;lfoG=c.createGain();lfoG.gain.value=7;l.connect(lfoG);l.start(t0);srcs.push(l);return lfoG};
-
-  const organ=(m,t,len,v=1)=>{if(Array.isArray(m))return m.forEach(x=>organ(x,t,len,v));const f=m2f(N(m)),g=env(t,len,.24*v,.012,.06),lv=vib();
-    [[1,.5],[2,.38],[3,.26],[4,.18],[6,.1],[8,.08]].forEach(([h,a])=>{if(f*h>9000)return;const hg=c.createGain();hg.gain.value=a;hg.connect(g);const o=osc('sine',f*h,t,t+len+.15,hg);lv.connect(o.detune)})};
-  const organ2=(m,t,len,v=1)=>{if(Array.isArray(m))return m.forEach(x=>organ2(x,t,len,v));organ(m,t,len,v);organ(N(m)-12,t,len,v*.55)};
-  const brass=(m,t,len,v=1)=>{const f=m2f(N(m)),lp=filt('lowpass',300,2),g=env(t,len,.28*v,.03,.12);lp.connect(g);
-    lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(1700,t+.09);lp.frequency.linearRampToValueAtTime(650,t+len);
-    const l=c.createOscillator();l.frequency.value=5.2;const lg=c.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(len>1?28:6,t+Math.min(.6,len));l.connect(lg);l.start(t);l.stop(t+len+.2);srcs.push(l);
-    [-8,0,9].forEach(d=>{const o=osc('sawtooth',f,t,t+len+.2,lp,d);lg.connect(o.detune)})};
-  const horn=(t,len,v=1)=>{const sh=shaper(6),lp=filt('lowpass',1500),pre=c.createGain();pre.gain.value=.22;pre.connect(sh).connect(lp);lp.connect(env(t,len,.75*v,.08,.35));
-    [155.56,196,233.08].forEach(f=>{for(const[ty,d]of[['sawtooth',-7],['square',6]]){const o=osc(ty,f*.93,t,t+len+.4,pre,d);o.frequency.exponentialRampToValueAtTime(f,t+.2)}});
-    osc('sine',77.8,t,t+len+.4,env(t,len,.35*v,.08,.35))};
-  const airhorn=(t,len)=>{const sh=shaper(25),bp=filt('bandpass',1700,.7),pre=c.createGain();pre.gain.value=.3;pre.connect(sh).connect(bp);bp.connect(env(t,len,.8,.012,.08));
-    [[440,0],[443,5],[660,-4]].forEach(([f,d])=>{const o=osc('sawtooth',f,t,t+len+.15,pre,d);o.frequency.setValueAtTime(f,t+len-.04);o.frequency.linearRampToValueAtTime(f*.88,t+len+.1)})};
-  const kick=(t,v=1)=>{const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(v*.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);const o=osc('sine',150,t,t+.35,g);o.frequency.exponentialRampToValueAtTime(42,t+.13)};
-  const clap=(t,v=1)=>{v*=1.8;for(let k=0;k<3;k++){const s=t+Math.random()*.012,bp=filt('bandpass',1000+Math.random()*500,.9),g=c.createGain();bp.connect(g).connect(bus);g.gain.setValueAtTime(0,s);
-      for(let i=0;i<3;i++){g.gain.setValueAtTime(v*.5,s+i*.011);g.gain.linearRampToValueAtTime(v*.08,s+i*.011+.009)}g.gain.setValueAtTime(v*.45,s+.033);g.gain.exponentialRampToValueAtTime(.001,s+.2);noise(s,.22,bp)}};
-  const snare=(t,v=1)=>{const hp=filt('highpass',1200),g=c.createGain();hp.connect(g).connect(bus);g.gain.setValueAtTime(v*.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);noise(t,.13,hp);
-    const g2=c.createGain();g2.connect(bus);g2.gain.setValueAtTime(v*.25,t);g2.gain.exponentialRampToValueAtTime(.001,t+.08);osc('triangle',190,t,t+.1,g2)};
-  const cymbal=(t,v=1)=>{const hp=filt('highpass',5500),g=c.createGain();hp.connect(g).connect(bus);g.gain.setValueAtTime(v*.35,t);g.gain.exponentialRampToValueAtTime(.001,t+2.6);noise(t,2.7,hp)};
-  const crowd=(t,len,v=1)=>{v*=1.6;const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5*v,t+.9);
-      for(let s=t+1;s<t+len-1;s+=.25)g.gain.linearRampToValueAtTime(v*(.38+Math.random()*.2),s);g.gain.linearRampToValueAtTime(0,t+len);
-      [[550,.6,1],[1300,1.1,.6],[2600,1.5,.25]].forEach(([f,q,a])=>{const b=filt('bandpass',f,q),bg=c.createGain();bg.gain.value=a;b.connect(bg).connect(g);noise(t,len+.1,b)});
-      for(let i=0;i<Math.floor(len*1.5);i++){const s=t+.6+Math.random()*(len-1.4),f=800+Math.random()*500,wg=c.createGain();wg.connect(g);wg.gain.setValueAtTime(0,s);wg.gain.linearRampToValueAtTime(.05,s+.08);wg.gain.linearRampToValueAtTime(0,s+.55);const o=osc('sine',f,s,s+.6,wg);o.frequency.linearRampToValueAtTime(f*1.6,s+.5)}};
-  const seq=(fn,list,bpm,start=t0)=>{let t=start;const b=60/bpm;for(const[n,d,v]of list){if(n!=null)[].concat(n).forEach(x=>fn(x,t,d*b*.9,v??1));t+=d*b}return t};
-  const tr=(list,k)=>list.map(([n,d,v])=>[n==null?n:[].concat(n).map(x=>N(x)+k),d,v]);
-
-  const S={
-   goalhorn(){horn(t0,3.4);return 3.8},
-   goalhorn2(){horn(t0,1.1);horn(t0+1.45,2.6);return 4.4},
-   shorthorn(){horn(t0,.9);return 1.3},
-   airhorn(){airhorn(t0,.22);airhorn(t0+.34,.22);airhorn(t0+.68,1.1);return 2},
-   buzzer(){const sh=shaper(30),lp=filt('lowpass',2800),pre=c.createGain();pre.gain.value=.25;pre.connect(sh).connect(lp);lp.connect(env(t0,1.9,.7,.01,.05));
-     osc('square',98,t0,t0+2,pre);osc('square',147,t0,t0+2,pre,4);osc('sawtooth',196,t0,t0+2,pre,-5);return 2},
-   siren(){const len=4,n=256,cv=new Float32Array(n);for(let i=0;i<n;i++)cv[i]=650+550*(.5-.5*Math.cos(2*Math.PI*2*i/(n-1)));
-     const lp=filt('lowpass',3500);lp.connect(env(t0,len,.3,.1,.3));['sawtooth','square'].forEach((ty,i)=>{const o=osc(ty,650,t0,t0+len+.4,lp,i*8);o.frequency.setValueCurveAtTime(cv,t0,len)});horn(t0+.1,1.2,.6);return len+.4},
-   charge(){const e=seq(organ2,[['G4',1/3],['C5',1/3],['E5',1/3],['G5',1],['E5',.5],[['G5','C5','E5'],2.4]],126);kick(e-2.4*60/126);crowd(e-1,2.6,.6);return e-t0+1.6},
-   climb(){let t=t0,d=.34;for(let m=N('C4');m<=N('C5');m++){organ2(m,t,d*.85);if(m%2===0)kick(t,.5);t+=d;d=Math.max(.11,d*.86)}
-     organ(N('G2'),t0,t-t0,.8);cymbal(t,.6);
-     const e=seq(organ2,[['G4',1/3],['C5',1/3],['E5',1/3],['G5',1],['E5',.5],[['G5','C5','E5'],2.2]],132,t+.15);kick(t+.15+60/132);crowd(e-1,2.4,.6);return e-t0+1.4},
-   letsgo(){const b=60/128;for(let bar=0;bar<4;bar++){const s=t0+bar*4*b;organ2(['D5','B4','G4'][0],s,.45*b);organ(N('G4'),s,.45*b,.7);organ(N('B4'),s,.45*b,.7);kick(s);
-       organ2('D5',s+b,.45*b);organ(N('G4'),s+b,.45*b,.7);organ(N('B4'),s+b,.45*b,.7);kick(s+b);clap(s+2*b);clap(s+3*b)}
-     const e=seq(organ2,[['G4',.5],['B4',.5],['D5',.5],[['G5','B4','D5'],2]],128,t0+16*b);cymbal(t0+16*b+1.5*b,.5);return e-t0+.6},
-   defense(){const b=60/104;for(let bar=0;bar<4;bar++){const s=t0+bar*4*b;organ2('C4',s,.8*b);kick(s);organ2('G3',s+b,.8*b);kick(s+b);clap(s+2*b);clap(s+3*b)}return 16*b+.4},
-   claps(){const b=60/124;crowd(t0,16*b+1,.35);for(let bar=0;bar<4;bar++)for(const x of[0,1,2,2.5,3])clap(t0+(bar*4+x)*b,1);return 16*b+.8},
-   drive(){let t=t0;for(let i=0;i<24;i++){const b=60/(100+i*3.5);kick(t,.9);if(i%2)clap(t,.8);t+=b}cymbal(t);kick(t);crowd(t-.5,3,.6);return t-t0+2.6},
-   drumroll(){let t=t0,i=0;while(t<t0+2.6){const k=(t-t0)/2.6;snare(t,.25+.75*k);t+=.07-.035*k;i++}kick(t);cymbal(t);organ2(['C5','E5','G5'],t,1.6);crowd(t,3.2,.7);return t-t0+3.3},
-   mountain(){const th=[['A3',.5],['B3',.5],['C4',.5],['D4',.5],['E4',.5],['C4',.5],['E4',1],['D#4',.5],['B3',.5],['D#4',1],['D4',.5],['A#3',.5],['D4',1],['A3',.5],['B3',.5],['C4',.5],['D4',.5],['E4',.5],['C4',.5],['E4',.5],['A4',.5],['G4',.5],['E4',.5],['C4',.5],['E4',.5],['G4',2]];
-     const stac=(m,t,l,v)=>organ2(m,t,l*.6,v);let e=t0;[[150,0],[200,0],[270,12]].forEach(([bpm,k],i)=>{const s=e;e=seq(stac,tr(th,k),bpm,s);if(i)for(let x=s;x<e-.01;x+=60/bpm)kick(x,.4+.25*i)});
-     organ2(['A4','C5','E5'],e,2.2);organ(N('A2'),e,2.2);kick(e);cymbal(e);return e-t0+2.6},
-   ballgame(){const e=seq(organ2,[['C4',2],['C5',1],['A4',1],['G4',1],['E4',1],['G4',3],['D4',3],['C4',2],['C5',1],['A4',1],['G4',1],['E4',1],[['G4','E4','C4'],5]],168);return e-t0+.5},
-   sad(){const e=seq(brass,[['G3',1],['F#3',1],['F3',1],['E3',3.2]],92);return e-t0+.3},
-   crowd(){crowd(t0,6,1);return 6},
-   gong(){[[196,.6],[392.6,.3],[523,.15],[784.9,.08]].forEach(([f,a])=>{const g=c.createGain();g.connect(bus);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a*.95,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+3.5);osc('sine',f,t0,t0+3.6,g)});return 3.6}
-  };
-  const fn=S[ALIAS[kind]||kind]||S.goalhorn;
-  const len=fn();
-  return{len,stop(f){const n=c.currentTime,ff=f||.05;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(0,n+ff);setTimeout(()=>{try{master.disconnect()}catch{}},(ff+.1)*1000)}};
-}
-const ALIAS={horn:'goalhorn'};
-const SND=[['goalhorn','Målhorn','Horn'],['goalhorn2','Dubbelt målhorn','Horn'],['shorthorn','Kort horn','Horn'],['airhorn','Lufthorn','Horn'],['buzzer','Periodsummer','Signal'],['siren','Målsiren','Signal'],
- ['charge','Charge!','Orgel'],['climb','Stegring + Charge!','Orgel'],['letsgo','Let\'s go','Orgel'],['defense','Försvar!','Orgel'],['mountain','I bergakungens sal','Orgel'],['ballgame','Take Me Out to the Ball Game','Orgel'],['sad','Sorglig trombon','Mässing'],
- ['claps','Klapptakt','Publik'],['drive','Drivande trumma','Trummor'],['drumroll','Trumvirvel','Trummor'],['crowd','Publikjubel','Publik'],['gong','Gong','Signal']];
-const sndInfo=k=>SND.find(s=>s[0]===(ALIAS[k]||k))||SND[0];
 
 async function playFile(p){
   let u=urlCache[p.id];
@@ -454,7 +362,12 @@ async function playSpotify(p){
   const useSdk=$('#dev').value==='this';
   if(useSdk&&player){player.activateElement?.();await player.setVolume(1).catch(()=>{})}
   const id=devId();if(!id)throw new Error('Ingen Spotify-enhet vald. Öppna Spotify på datorn eller logga in i en webbläsare som stöder uppspelning.');
-  await api('/me/player/play?device_id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({uris:[p.uri],position_ms:Math.round((p.start||0)*1000)})});
+  const pl=p.kind==='playlist',dq='device_id='+encodeURIComponent(id);
+  if(pl){const off=p.shuffle&&p.total>1?{offset:{position:Math.floor(Math.random()*p.total)}}:{};
+    try{await api('/me/player/play?'+dq,{method:'PUT',body:JSON.stringify({context_uri:p.uri,...off})})}
+    catch(e){if(!off.offset)throw e;await api('/me/player/play?'+dq,{method:'PUT',body:JSON.stringify({context_uri:p.uri})})}
+    api(`/me/player/shuffle?state=${!!p.shuffle}&`+dq,{method:'PUT'}).catch(()=>{});
+  }else await api('/me/player/play?'+dq,{method:'PUT',body:JSON.stringify({uris:[p.uri],position_ms:Math.round((p.start||0)*1000)})});
   let iv=null;
   return{stop(f){clearInterval(iv);
     if(useSdk&&player&&f){const st=performance.now();iv=setInterval(()=>{const k=(performance.now()-st)/(f*1000);if(k>=1){clearInterval(iv);player.pause().then(()=>player.setVolume(1))}else player.setVolume(Math.max(0,1-k))},60)}
@@ -462,32 +375,33 @@ async function playSpotify(p){
     else api('/me/player/pause?device_id='+encodeURIComponent(id),{method:'PUT'}).catch(()=>{});
   }};
 }
-function contPressed(){const c=cur;if(!c||c.cont||c.fading||c.p.kind==='tone')return;c.cont=true;clearTimeout(c.timer);const b=$('#cont');b.classList.add('on');b.textContent='FORTSÄTTER'}
+async function updNow(c){if(cur!==c)return;try{const s=await api('/me/player');if(cur===c&&s?.item)$('#nows').textContent=s.item.name+' – '+(s.item.artists||[]).map(a=>a.name).join(', ')}catch{}}
+function contPressed(){const c=cur;if(c&&c.p.kind==='playlist'){const id=devId();if(id)api('/me/player/next?device_id='+encodeURIComponent(id),{method:'POST'}).then(()=>setTimeout(()=>updNow(c),900)).catch(e=>msg(e.message));return}
+  if(!c||c.cont||c.fading)return;c.cont=true;clearTimeout(c.timer);const b=$('#cont');b.classList.add('on');b.textContent='FORTSÄTTER'}
 function stopAll(fade){
-  if(!cur)return;const c=cur;cur=null;clearTimeout(c.timer);cancelAnimationFrame(c.raf);
+  if(!cur)return;const c=cur;cur=null;clearTimeout(c.timer);clearInterval(c.poll);cancelAnimationFrame(c.raf);
   try{c.h?.stop(fade)}catch{}try{c.x?.stop(fade)}catch{}
   markOn(null);const cb=$('#cont');cb.disabled=true;cb.classList.remove('on');cb.textContent='FORTSÄTT';$('#prog').style.width='0';$('#nowl').textContent='Redo';$('#nows').textContent='Tryck på en knapp eller dess tangent. Mellanslag = stopp.';
 }
 async function play(p){
   if(p.kind==='spotify'&&!p.uri&&Array.isArray(p.q)){msg(tok?'Låten hämtas från Spotify, prova igen om en stund.':'Logga in med Spotify under Inställningar så hämtas låten automatiskt.');if(tok)resolvePads();return}
-  if(p.kind==='spotify'&&!p.uri){openEdit(p.id);return}
+  if((p.kind==='spotify'||p.kind==='playlist')&&!p.uri){openEdit(p.id);return}
   if(p.kind==='file'&&!p.fileName){openEdit(p.id);return}
   stopAll(0);
-  if(p.kind==='tone')actx().resume();
   const c={p,t0:performance.now()};cur=c;markOn(p.id);
   $('#nowl').textContent=p.label;$('#nows').textContent=sub(p);
-  let dur=p.dur;
+  let dur=p.kind==='playlist'?0:p.dur;
   try{
-    c.h=p.kind==='tone'?synth(p.tone):p.kind==='file'?await playFile(p):await playSpotify(p);
+    c.h=p.kind==='file'?await playFile(p):await playSpotify(p);
     if(cur!==c){c.h?.stop(0);return}
-    if(p.kind==='tone'&&!dur)dur=c.h.len;
   }catch(e){if(cur===c)stopAll(0);msg(e.message);return}
   if(dur>0){
     const f=Math.min(p.fade||0,dur);
     c.timer=setTimeout(()=>{if(cur===c&&!c.cont){c.fading=true;$('#cont').disabled=true;c.h.stop(f);setTimeout(()=>{if(cur===c)stopAll(0)},f*1000+50)}},(dur-f)*1000);
-    if(p.kind!=='tone')$('#cont').disabled=false;
+    $('#cont').disabled=false;
     const tick=()=>{if(cur!==c)return;const el=(performance.now()-c.t0)/1000;if(c.cont){$('#prog').style.width='100%';const s='Spelar vidare · '+fmt(Math.floor(el));if($('#nows').textContent!==s)$('#nows').textContent=s}else $('#prog').style.width=Math.min(100,el/dur*100)+'%';c.raf=requestAnimationFrame(tick)};tick();
-  }else{$('#prog').style.width='100%';if(c.h?.a)c.h.a.onended=()=>{if(cur===c)stopAll(0)}}
+  }else{$('#prog').style.width='100%';if(c.h?.a)c.h.a.onended=()=>{if(cur===c)stopAll(0)}
+    if(p.kind==='playlist'){const b=$('#cont');b.disabled=false;b.textContent='NÄSTA LÅT';setTimeout(()=>updNow(c),1200);c.poll=setInterval(()=>updNow(c),5000)}}
 }
 let lastStop=0;
 function stopPressed(){const n=Date.now();const hard=n-lastStop<600;lastStop=n;const f=cur?.p?.fade;stopAll(hard?0:Math.min(f||1,1.2))}
@@ -518,25 +432,25 @@ async function resolvePads(){
 }
 
 /* ---------- Rutnät ---------- */
-const sub=p=>p.kind==='spotify'?(p.uri?`${p.title||'Spotify-låt'}${p.artist?' – '+p.artist:''}`:'Välj låt'):p.kind==='file'?(p.fileName||'Välj fil'):sndInfo(p.tone)[1];
+const sub=p=>p.kind==='spotify'?(p.uri?`${p.title||'Spotify-låt'}${p.artist?' – '+p.artist:''}`:'Välj låt'):p.kind==='file'?(p.fileName||'Välj fil'):(p.title||'Välj spellista');
 const len=p=>(p.start?'från '+fmt(p.start)+' · ':'')+(p.dur?p.dur+' s':'hela');
 function padHtml(p){
   const pend=p.kind==='spotify'&&!p.uri&&Array.isArray(p.q);
-  const empty=(p.kind==='spotify'&&!p.uri&&!pend)||(p.kind==='file'&&!p.fileName);
-  const main=pend?p.q[0]:empty?(p.kind==='file'?'Välj fil':'Välj låt'):p.kind==='spotify'?(p.title||'Spotify-låt'):p.kind==='file'?p.fileName.replace(/\.[a-z0-9]+$/i,''):(p.label||sub(p));
-  const small=pend?p.q[1]+' · hämtas vid inloggning':empty?'':p.kind==='tone'?(p.dur?p.dur+' s':''):[p.kind==='spotify'?p.artist:'',len(p)].filter(Boolean).join(' · ');
-  return `<button class="pad${empty?' empty':''}" data-id="${esc(p.id)}" style="--c:${COLORS[(p.c||0)%COLORS.length]}"><span class="l">${esc(p.kind==='tone'?sndInfo(p.tone)[2]:(p.label||'Namnlös'))}</span>${p.key?`<span class="k">${esc(p.key.toUpperCase())}</span>`:''}<span class="t">${esc(main)}</span><span class="s">${esc(small)}</span></button>`;
+  const empty=((p.kind==='spotify'||p.kind==='playlist')&&!p.uri&&!pend)||(p.kind==='file'&&!p.fileName);
+  const main=pend?p.q[0]:empty?(p.kind==='file'?'Välj fil':p.kind==='playlist'?'Välj spellista':'Välj låt'):p.kind==='spotify'?(p.title||'Spotify-låt'):p.kind==='file'?p.fileName.replace(/\.[a-z0-9]+$/i,''):(p.title||'Spellista');
+  const small=pend?p.q[1]+' · hämtas vid inloggning':empty?'':p.kind==='playlist'?[p.owner,p.total?p.total+' låtar':'',p.shuffle?'blandat':''].filter(Boolean).join(' · '):[p.kind==='spotify'?p.artist:'',len(p)].filter(Boolean).join(' · ');
+  return `<button class="pad${empty?' empty':''}" data-id="${esc(p.id)}" style="--c:${COLORS[(p.c||0)%COLORS.length]}"><span class="l">${esc(p.label||'Namnlös')}</span>${p.key?`<span class="k">${esc(p.key.toUpperCase())}</span>`:''}<span class="t">${esc(main)}</span><span class="s">${esc(small)}</span></button>`;
 }
 function render(){
-  $('#grid').innerHTML=GROUPS.map(([g,name,col])=>{const ps=cfg.pads.filter(p=>p.group===g);if(!ps.length&&!editing)return'';
-    return `<section class="sec" style="--g:${col}"><h2>${name}</h2><div class="grid">${ps.map(padHtml).join('')}<button class="add" data-g="${g}">+ Ny knapp</button></div></section>`}).join('');
+  $('#grid').innerHTML=GROUPS.map(([g,name,col])=>{const ps=cfg.pads.filter(p=>p.group===g);if(!ps.length&&!editing&&g!=='list')return'';
+    return `<section class="sec" style="--g:${col}"><h2>${name}</h2><div class="grid">${ps.map(padHtml).join('')}<button class="add${g==='list'?' show':''}" data-g="${g}">${g==='list'?'+ Lägg till spellista':'+ Ny knapp'}</button></div></section>`}).join('');
   if(cur)markOn(cur.p.id);
 }
 function markOn(id){document.querySelectorAll('.pad').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
 let editing=false;
 $('#grid').addEventListener('click',e=>{
   const ad=e.target.closest('.add');
-  if(ad){const g=ad.dataset.g;const p={id:'p'+Date.now().toString(36),group:g,label:g==='mal'?'Mål '+(cfg.pads.filter(x=>x.group==='mal').length+1):'Ny knapp',key:'',c:cfg.pads.length%COLORS.length,kind:g==='sig'?'tone':'spotify',tone:'horn',start:0,dur:g==='sig'?2:10,fade:g==='sig'?0:2};cfg.pads.push(p);save();render();openEdit(p.id);return}
+  if(ad){const g=ad.dataset.g;const p={id:'p'+Date.now().toString(36),group:g,label:g==='mal'?'Mål '+(cfg.pads.filter(x=>x.group==='mal').length+1):g==='list'?'Spellista':'Ny knapp',key:'',c:cfg.pads.length%COLORS.length,kind:g==='list'?'playlist':'spotify',shuffle:true,start:0,dur:g==='list'?0:10,fade:2};cfg.pads.push(p);save();render();openEdit(p.id);return}
   const b=e.target.closest('.pad');if(!b)return;const p=cfg.pads.find(x=>x.id===b.dataset.id);
   if(editing)openEdit(p.id);else play(p);
 });
@@ -556,12 +470,12 @@ document.addEventListener('keydown',e=>{
 let ed=null;
 const ped=$('#ped');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-function setKind(k){ed.kind=k;document.querySelectorAll('#pkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#kspot').hidden=k!=='spotify';$('#kfile').hidden=k!=='file';$('#ktone').hidden=k!=='tone';$('#pnow').hidden=k!=='spotify'}
-function showPick(){$('#ppick').textContent=ed.uri?`Vald: ${ed.title||ed.uri}${ed.artist?' – '+ed.artist:''}`:'Ingen låt vald';$('#pfn').textContent=ed.newFile?ed.newFile.name:(ed.fileName||'Ingen fil vald')}
+function setKind(k){ed.kind=k;document.querySelectorAll('#pkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#kspot').hidden=k!=='spotify';$('#kfile').hidden=k!=='file';$('#klist').hidden=k!=='playlist';$('#trow').hidden=k==='playlist';$('#pnow').hidden=k!=='spotify';$('#phint').hidden=k!=='spotify';if(k==='playlist')loadPlaylists()}
+function showPick(){$('#ppick').textContent=ed.uri?`Vald: ${ed.title||ed.uri}${ed.artist?' – '+ed.artist:''}`:'Ingen låt vald';$('#pfn').textContent=ed.newFile?ed.newFile.name:(ed.fileName||'Ingen fil vald');$('#lpick').textContent=ed.kind==='playlist'&&ed.uri?'Vald: '+(ed.title||'Spellista')+(ed.total?` (${ed.total} låtar)`:''):'Ingen spellista vald'}
 function openEdit(id){
   const p=cfg.pads.find(x=>x.id===id);ed={...p};
   $('#pedh').textContent=p.label?'Redigera '+p.label:'Redigera knapp';
-  $('#pl').value=p.label||'';$('#pg').value=p.group||'spel';$('#pk').value=p.key||'';$('#ps').value=fmt(p.start||0);$('#pd').value=p.dur??0;$('#pfd').value=p.fade??0;$('#pt').value=ALIAS[p.tone]||p.tone||'goalhorn';$('#q').value='';$('#res').innerHTML='';$('#pf').value='';
+  $('#pl').value=p.label||'';$('#pg').value=p.group||'spel';$('#pk').value=p.key||'';$('#ps').value=fmt(p.start||0);$('#pd').value=p.dur??0;$('#pfd').value=p.fade??0;$('#lsh').checked=p.shuffle!==false;$('#lq').value='';$('#q').value='';$('#res').innerHTML='';$('#pf').value='';
   $('#psw').innerHTML=COLORS.map((c,i)=>`<button style="--c:${c}" data-i="${i}" aria-label="Färg ${i+1}" aria-pressed="${i===p.c}"></button>`).join('');
   setKind(p.kind);showPick();
   if(!tok)$('#res').innerHTML='<p class="hint">Logga in med Spotify under Inställningar för att söka låtar.</p>';
@@ -582,7 +496,25 @@ async function search(){
 }
 $('#res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=found[+b.dataset.i];ed.uri=t.uri;ed.title=t.name;ed.artist=(t.artists||[]).map(a=>a.name).join(', ');showPick();if(!$('#pl').value||$('#pl').value==='Ny knapp')$('#pl').value=t.name;if(+$('#pd').value===0&&$('#pg').value==='mal')$('#pd').value=15};
 $('#pf').onchange=()=>{const f=$('#pf').files[0];if(f){ed.newFile=f;showPick()}};
-const readForm=()=>({...ed,label:$('#pl').value.trim()||'Namnlös',group:$('#pg').value,key:$('#pk').value.trim().slice(0,1),start:parseT($('#ps').value),dur:Math.max(0,parseT($('#pd').value)),fade:Math.max(0,parseT($('#pfd').value)),tone:$('#pt').value});
+let myLists=null;
+async function loadPlaylists(){
+  const box=$('#lres');
+  if(!tok){box.innerHTML='<p class="hint">Logga in med Spotify under Inställningar först.</p>';$('#lscope').hidden=true;return}
+  $('#lscope').hidden=(tok.s||'').includes('playlist-read-private');
+  if(!myLists){box.innerHTML='<p class="hint">Hämtar dina spellistor …</p>';
+    try{let url='/me/playlists?limit=50',all=[];for(let i=0;i<4&&url;i++){const j=await api(url);all=all.concat((j?.items||[]).filter(Boolean));url=j?.next?j.next.replace('https://api.spotify.com/v1',''):null}myLists=all}
+    catch(e){box.innerHTML=`<p class="hint">Kunde inte hämta dina spellistor (${esc(e.message)}). Klistra in en länk till spellistan i stället: Dela → Kopiera länk i Spotify.</p>`;return}}
+  showLists();
+}
+const lTotal=p=>p?.tracks?.total??p?.items?.total??0;
+function showLists(){const f=$('#lq').value.trim().toLowerCase();const L=(myLists||[]).filter(p=>!f||(p.name||'').toLowerCase().includes(f));
+  $('#lres').innerHTML=L.map(p=>{const img=p.images?.at(-1)?.url||p.images?.[0]?.url;const n=lTotal(p);return `<button data-u="${esc(p.uri)}">${img?`<img src="${esc(img)}" alt="">`:''}<span><b>${esc(p.name)}</b><small>${esc(p.owner?.display_name||'')}${n?' · '+n+' låtar':''}</small></span></button>`}).join('')||(myLists?'<p class="hint">Inga spellistor hittades.</p>':'')}
+function pickList(pl){ed.uri=pl.uri;ed.title=pl.name||'Spellista';ed.owner=pl.owner?.display_name||'';ed.total=lTotal(pl);showPick()}
+$('#lq').oninput=async()=>{const v=$('#lq').value.trim(),m=v.match(/playlist[/:]([A-Za-z0-9]{22})/);
+  if(m){let pl=(myLists||[]).find(x=>x.uri==='spotify:playlist:'+m[1]);if(!pl){try{pl=await api('/playlists/'+m[1])}catch{}}pickList(pl||{uri:'spotify:playlist:'+m[1],name:'Spellista'});return}showLists()};
+$('#lres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const pl=(myLists||[]).find(x=>x.uri===b.dataset.u);if(pl)pickList(pl)};
+$('#relog').onclick=()=>login();
+const readForm=()=>({...ed,label:$('#pl').value.trim()||'Namnlös',group:$('#pg').value,key:$('#pk').value.trim().slice(0,1),start:parseT($('#ps').value),dur:ed.kind==='playlist'?0:Math.max(0,parseT($('#pd').value)),fade:Math.max(0,parseT($('#pfd').value)),shuffle:$('#lsh').checked});
 $('#ptest').onclick=async()=>{const p=readForm();if(p.kind==='file'&&p.newFile){if(urlCache[p.id])URL.revokeObjectURL(urlCache[p.id]);urlCache[p.id]=URL.createObjectURL(p.newFile);p.fileName=p.newFile.name}play(p)};
 $('#pnow').onclick=async()=>{try{const s=await api('/me/player');if(!s?.item)throw new Error('Inget spelas i Spotify just nu.');$('#ps').value=fmt(Math.round(s.progress_ms/100)/10);if(!ed.uri||ed.uri!==s.item.uri){ed.uri=s.item.uri;ed.title=s.item.name;ed.artist=s.item.artists.map(a=>a.name).join(', ');showPick()}}catch(e){msg(e.message)}};
 $('#psave').onclick=async()=>{
@@ -647,6 +579,7 @@ async function syncPull(manual){
   if(!ghRepo())return;
   try{
     const{data}=await ghGet(!!ghTok);
+    let cleaned=false;if(data&&Array.isArray(data.pads)){const n=data.pads.length;data.pads=data.pads.filter(p=>p&&p.kind!=='tone');cleaned=data.pads.length<n}
     if(!data||!Array.isArray(data.pads)){if(manual)msg('Det finns inga sparade knappar på GitHub än.');else if(ghTok)queueSync();return}
     const remoteNewer=data.updated>(cfg.updated||0);
     if(remoteNewer||manual){
@@ -655,6 +588,7 @@ async function syncPull(manual){
       ghStat('Hämtat från GitHub '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
       if(manual||remoteNewer)msg('Knapparna är uppdaterade från GitHub.',4000);
       if(tok)resolvePads();
+      if(cleaned&&ghTok){cfg.updated=Date.now();ls.set('sb.cfg',cfg);queueSync()}
     }else if(data.updated<(cfg.updated||0)&&ghTok)queueSync();
     else ghStat('Samma knappar som på GitHub');
   }catch(e){ghStat(e.message);if(manual)msg(e.message)}
