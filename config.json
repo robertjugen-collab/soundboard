@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974638065,
+ "updated": 1797013862011,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1308,6 +1308,18 @@
    "title": "2020",
    "owner": "Robert Jugen Raschke",
    "total": 20
+  },
+  {
+   "id": "pmxjbnm2j",
+   "group": "mal",
+   "label": "Mål 31",
+   "key": "",
+   "c": 4,
+   "kind": "spotify",
+   "tone": "horn",
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
