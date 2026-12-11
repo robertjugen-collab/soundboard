@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974473995,
+ "updated": 1796974506514,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1228,6 +1228,18 @@
    "title": "2017",
    "owner": "Robert Jugen Raschke",
    "total": 16
+  },
+  {
+   "id": "pmxio836a",
+   "group": "list",
+   "label": "Spellista",
+   "key": "",
+   "c": 7,
+   "kind": "playlist",
+   "shuffle": true,
+   "start": 0,
+   "dur": 0,
+   "fade": 2
   }
  ]
 }
