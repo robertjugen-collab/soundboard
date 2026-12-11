@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974615518,
+ "updated": 1796974631591,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1283,6 +1283,22 @@
    "label": "Spellista",
    "key": "",
    "c": 2,
+   "kind": "playlist",
+   "shuffle": true,
+   "start": 0,
+   "dur": 0,
+   "fade": 2,
+   "uri": "spotify:playlist:76VB9ZPpcap220Osx9Ktjj",
+   "title": "Rammstein Europe Stadium Tour - Setlist",
+   "owner": "Rammstein",
+   "total": 22
+  },
+  {
+   "id": "pmxioaron",
+   "group": "list",
+   "label": "Spellista",
+   "key": "",
+   "c": 3,
    "kind": "playlist",
    "shuffle": true,
    "start": 0,
