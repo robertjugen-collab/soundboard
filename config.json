@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796974595676,
+ "updated": 1796974615518,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1267,6 +1267,22 @@
    "label": "Spellista",
    "key": "",
    "c": 1,
+   "kind": "playlist",
+   "shuffle": true,
+   "start": 0,
+   "dur": 0,
+   "fade": 2,
+   "uri": "spotify:playlist:75Rx5StpiXHRkuoPocec2i",
+   "title": "Bolagets alla låtar",
+   "owner": "Frida Hedman",
+   "total": 25
+  },
+  {
+   "id": "pmxioafa6",
+   "group": "list",
+   "label": "Spellista",
+   "key": "",
+   "c": 2,
    "kind": "playlist",
    "shuffle": true,
    "start": 0,
