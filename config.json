@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1796944764983,
+ "updated": 1796974400117,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -764,198 +764,6 @@
    "tone": "goalhorn"
   },
   {
-   "id": "pmxgqkx4x40",
-   "group": "sig",
-   "label": "Målhorn",
-   "key": "a",
-   "c": 6,
-   "kind": "tone",
-   "tone": "goalhorn",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x41",
-   "group": "sig",
-   "label": "Dubbelt målhorn",
-   "key": "s",
-   "c": 6,
-   "kind": "tone",
-   "tone": "goalhorn2",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x42",
-   "group": "sig",
-   "label": "Lufthorn",
-   "key": "d",
-   "c": 5,
-   "kind": "tone",
-   "tone": "airhorn",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x43",
-   "group": "sig",
-   "label": "Periodsummer",
-   "key": "f",
-   "c": 5,
-   "kind": "tone",
-   "tone": "buzzer",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x44",
-   "group": "sig",
-   "label": "Målsiren",
-   "key": "g",
-   "c": 6,
-   "kind": "tone",
-   "tone": "siren",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x45",
-   "group": "sig",
-   "label": "Charge!",
-   "key": "h",
-   "c": 1,
-   "kind": "tone",
-   "tone": "charge",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x46",
-   "group": "sig",
-   "label": "Stegring",
-   "key": "j",
-   "c": 1,
-   "kind": "tone",
-   "tone": "climb",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x47",
-   "group": "sig",
-   "label": "Let's go",
-   "key": "k",
-   "c": 1,
-   "kind": "tone",
-   "tone": "letsgo",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x48",
-   "group": "sig",
-   "label": "Försvar!",
-   "key": "l",
-   "c": 1,
-   "kind": "tone",
-   "tone": "defense",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x49",
-   "group": "sig",
-   "label": "Bergakungen",
-   "key": "z",
-   "c": 1,
-   "kind": "tone",
-   "tone": "mountain",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x50",
-   "group": "sig",
-   "label": "Ball Game",
-   "key": "x",
-   "c": 1,
-   "kind": "tone",
-   "tone": "ballgame",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x51",
-   "group": "sig",
-   "label": "Sorglig trombon",
-   "key": "c",
-   "c": 5,
-   "kind": "tone",
-   "tone": "sad",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x52",
-   "group": "sig",
-   "label": "Klapptakt",
-   "key": "v",
-   "c": 2,
-   "kind": "tone",
-   "tone": "claps",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x53",
-   "group": "sig",
-   "label": "Drivande trumma",
-   "key": "b",
-   "c": 2,
-   "kind": "tone",
-   "tone": "drive",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x54",
-   "group": "sig",
-   "label": "Trumvirvel",
-   "key": "n",
-   "c": 2,
-   "kind": "tone",
-   "tone": "drumroll",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
-   "id": "pmxgqkx4x55",
-   "group": "sig",
-   "label": "Publikjubel",
-   "key": "m",
-   "c": 2,
-   "kind": "tone",
-   "tone": "crowd",
-   "start": 0,
-   "dur": 0,
-   "fade": 0
-  },
-  {
    "id": "pmxgqyw1u",
    "group": "mal",
    "label": "Mål 11",
@@ -1404,6 +1212,18 @@
    "uri": "spotify:track:4jSrN7kXdQUmbVxJe5x6Xg",
    "title": "Makina Time",
    "artist": "Dimitri Vegas & Like Mike, Marlon Hoffstadt, Dj Konik, Dimitri Vegas, Like Mike"
+  },
+  {
+   "id": "pmxio5t2t",
+   "group": "list",
+   "label": "Spellista",
+   "key": "",
+   "c": 6,
+   "kind": "playlist",
+   "shuffle": true,
+   "start": 0,
+   "dur": 0,
+   "fade": 2
   }
  ]
 }
