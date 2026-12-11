@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797014704406,
+ "updated": 1797021051785,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1338,6 +1338,18 @@
    "uri": "spotify:track:0TDLuuLlV54CkRRUOahJb4",
    "title": "Titanium (feat. Sia)",
    "artist": "David Guetta, Sia"
+  },
+  {
+   "id": "pmxjfxpqg",
+   "group": "mal",
+   "label": "Mål 33",
+   "key": "",
+   "c": 6,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
