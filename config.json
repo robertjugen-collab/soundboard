@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797102700866,
+ "updated": 1797102782734,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1490,6 +1490,18 @@
    "uri": "spotify:track:1XmLPHkuv95o5NUodggzfv",
    "title": "My System",
    "artist": "FELICIA"
+  },
+  {
+   "id": "pmxkslhql",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 0,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
