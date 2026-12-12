@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797091286441,
+ "updated": 1797091316497,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1402,14 +1402,17 @@
   {
    "id": "pmxklr354",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Banan Melon Kiwi & Citron",
    "key": "",
    "c": 2,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
-   "dur": 10,
-   "fade": 2
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:2ZfaBbRMcEgSF8JnJIaEBP",
+   "title": "Banan Melon Kiwi & Citron",
+   "artist": "Hooja"
   }
  ]
 }
