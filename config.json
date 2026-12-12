@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797102864797,
+ "updated": 1797103217214,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1505,6 +1505,18 @@
    "uri": "spotify:track:25FCdQGVMH3Rt7r35UkV61",
    "title": "Trumpsta - Djuro Remix",
    "artist": "Contiez, Djuro, Treyy G"
+  },
+  {
+   "id": "pmxksuszh",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 1,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
