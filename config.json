@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797071776940,
+ "updated": 1797071795352,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1372,14 +1372,17 @@
   {
    "id": "pmxka4xik",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "KA MA TA",
    "key": "",
    "c": 0,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
-   "dur": 10,
-   "fade": 2
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:5jKm2EwMqY9EEXliaF8lLW",
+   "title": "KA MA TA",
+   "artist": "SOX"
   }
  ]
 }
