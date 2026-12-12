@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797103262783,
+ "updated": 1797105067983,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1520,6 +1520,18 @@
    "uri": "spotify:track:2DGa7iaidT5s0qnINlwMjJ",
    "title": "The Spectre",
    "artist": "Alan Walker"
+  },
+  {
+   "id": "pmxktyh1q",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 2,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
