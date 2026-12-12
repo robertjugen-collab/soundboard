@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797105520378,
+ "updated": 1797105842379,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1550,6 +1550,18 @@
    "uri": "spotify:track:4tKGWvBamBpUmU9ERmLD1j",
    "title": "Red Card",
    "artist": "Tiscore"
+  },
+  {
+   "id": "pmxkuf2kr",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 4,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
