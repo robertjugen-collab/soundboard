@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797094897797,
+ "updated": 1797096732049,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1460,6 +1460,18 @@
    "uri": "spotify:track:08oSaHoJ7jrFv1kd74ZRT2",
    "title": "Mera mål",
    "artist": "Markoolio"
+  },
+  {
+   "id": "pmxkozt01",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 6,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
