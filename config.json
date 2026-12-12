@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797021154503,
+ "updated": 1797071399773,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1353,6 +1353,18 @@
    "uri": "spotify:track:6bIkBV2Wpw08A8KDJA7psE",
    "title": "Jumping All Over The World",
    "artist": "Scooter"
+  },
+  {
+   "id": "pmxk9wuhp",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 7,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
