@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797094748147,
+ "updated": 1797094761282,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1434,14 +1434,17 @@
   {
    "id": "pmxknta7m",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Get Up (Rattle) [feat. Far East Movement] - Vocal Edit",
    "key": "",
    "c": 4,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
-   "dur": 10,
-   "fade": 2
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:3wLPRjw2XQpmowqXUXb3UF",
+   "title": "Get Up (Rattle) [feat. Far East Movement] - Vocal Edit",
+   "artist": "Bingo Players, Far East Movement"
   }
  ]
 }
