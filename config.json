@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797093145287,
+ "updated": 1797094748147,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1430,6 +1430,18 @@
    "uri": "spotify:track:1bFgMkoazsyZGSflpCzYm6",
    "title": "Pepas - Tiësto Remix",
    "artist": "Farruko, Tiësto"
+  },
+  {
+   "id": "pmxknta7m",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 4,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
