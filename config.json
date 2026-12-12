@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797105067983,
+ "updated": 1797105184166,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1524,14 +1524,17 @@
   {
    "id": "pmxktyh1q",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Johnny G (The Guidetti Song) (feat. Frida Green)",
    "key": "",
    "c": 2,
    "kind": "spotify",
    "shuffle": true,
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "start": 35.4,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:4h3pqTNfE8TPLP5SWZjoU6",
+   "title": "Johnny G (The Guidetti Song) (feat. Frida Green)",
+   "artist": "Badpojken, Frida Green"
   }
  ]
 }
