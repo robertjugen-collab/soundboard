@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797083428046,
+ "updated": 1797083444671,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1387,14 +1387,17 @@
   {
    "id": "pmxkh2nke",
    "group": "inm",
-   "label": "Ny knapp",
+   "label": "Money For Nothing - Remastered 1996",
    "key": "",
    "c": 1,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
-   "dur": 10,
-   "fade": 2
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:4nFNJmjfgBF7jwv2oBC45b",
+   "title": "Money For Nothing - Remastered 1996",
+   "artist": "Dire Straits"
   }
  ]
 }
