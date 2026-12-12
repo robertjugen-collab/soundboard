@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797071399773,
+ "updated": 1797071415138,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1357,14 +1357,17 @@
   {
    "id": "pmxk9wuhp",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Ecstasy",
    "key": "",
    "c": 7,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
-   "dur": 10,
-   "fade": 2
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:4IpJwePXEWjNf9IrWAvcGg",
+   "title": "Ecstasy",
+   "artist": "Birat Bitz"
   }
  ]
 }
