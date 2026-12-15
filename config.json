@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797328147667,
+ "updated": 1797328155504,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1574,6 +1574,18 @@
    "label": "Ny knapp",
    "key": "",
    "c": 5,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
+  },
+  {
+   "id": "pmxois0hb",
+   "group": "tim",
+   "label": "Ny knapp",
+   "key": "",
+   "c": 6,
    "kind": "spotify",
    "shuffle": true,
    "start": 0,
