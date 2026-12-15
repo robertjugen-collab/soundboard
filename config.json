@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797328155504,
+ "updated": 1797328225002,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1583,14 +1583,17 @@
   {
    "id": "pmxois0hb",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Better Off Alone",
    "key": "",
    "c": 6,
    "kind": "spotify",
    "shuffle": true,
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "start": 28,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:5XVjNRubJUW0iPhhSWpLCj",
+   "title": "Better Off Alone",
+   "artist": "Alice Deejay"
   }
  ]
 }
