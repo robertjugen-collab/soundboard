@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797448526373,
+ "updated": 1797448650761,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1598,14 +1598,17 @@
   {
    "id": "pmxqifz8l",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Antidote",
    "key": "",
    "c": 7,
    "kind": "spotify",
    "shuffle": true,
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "start": 118.5,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:59e2vJmiofKOt1GIWTxfll",
+   "title": "Antidote",
+   "artist": "Swedish House Mafia, Knife Party"
   }
  ]
 }
