@@ -323,16 +323,23 @@ window.onSpotifyWebPlaybackSDKReady=()=>{sdkReady=true;initPlayer()};
 function initPlayer(){
   if(!sdkReady||!tok||player)return;
   player=new Spotify.Player({name:'Soundboard sekretariat',getOAuthToken:cb=>getToken().then(cb).catch(()=>setTimeout(()=>getToken().then(cb).catch(()=>{}),5000)),volume:1});
-  player.addListener('ready',({device_id})=>{sdkId=device_id;if(!cfg.device)cfg.device='this';save();loadDevices()});
-  player.addListener('not_ready',()=>{sdkId='';loadDevices()});
+  player.addListener('ready',({device_id})=>{sdkId=device_id;if(!cfg.device)cfg.device='this';save();loadDevices();if(resumeAfter)resumeOn(device_id)});
+  player.addListener('autoplay_failed',()=>{needTap=true;msg('Musiken stannade. Tryck var som helst i appen för att fortsätta.',0)});
+  player.addListener('not_ready',()=>{const was=sdkId;sdkId='';loadDevices();if(was&&cur&&cfg.device==='this'){resumeAfter=true;recoverAuth(true)}});
   player.addListener('account_error',()=>msg('Spotify Premium krävs för att spela i webbläsaren. Välj annars en annan enhet i listan.',0));
   player.addListener('initialization_error',()=>msg('Webbläsaren kan inte spela Spotify direkt (t.ex. iPhone). Öppna Spotify-appen på en dator/högtalare och välj den i enhetslistan.',0));
   player.addListener('authentication_error',()=>recoverAuth());
   player.connect();
 }
 /* Återhämta inloggningen tyst (t.ex. efter viloläge) i stället för att visa fel */
-let authFails=[];
-async function recoverAuth(){
+let authFails=[],resumeAfter=false,needTap=false;
+async function resumeOn(id){resumeAfter=false;
+  try{await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[id],play:true})});$('#msg').classList.remove('show')}
+  catch(e){needTap=true;msg('Musiken stannade. Tryck var som helst i appen för att fortsätta.',0)}}
+document.addEventListener('pointerdown',()=>{if(!needTap||!player)return;needTap=false;try{player.activateElement?.()}catch{}
+  player.resume().catch(()=>{});if(sdkId)resumeOn(sdkId);$('#msg').classList.remove('show')},true);
+async function recoverAuth(viaNotReady){
+  if(!viaNotReady&&cur&&cfg.device==='this')resumeAfter=true;
   const n=Date.now();authFails=authFails.filter(t=>n-t<120000);authFails.push(n);
   if(authFails.length>3){msg('Spotify-inloggningen gick ut. Logga in igen under Inställningar.',0);return}
   try{if(tok)tok.e=0;await getToken();
