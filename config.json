@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797586322048,
+ "updated": 1797586370746,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1613,14 +1613,17 @@
   {
    "id": "pmxsshf28",
    "group": "tim",
-   "label": "Ny knapp",
+   "label": "Come and Get Your Love",
    "key": "",
    "c": 0,
    "kind": "spotify",
    "shuffle": true,
-   "start": 0,
-   "dur": 10,
-   "fade": 2
+   "start": 39,
+   "dur": 100,
+   "fade": 2,
+   "uri": "spotify:track:5519RhpzObr9Mn3iqoeodJ",
+   "title": "Come and Get Your Love",
+   "artist": "Redbone"
   }
  ]
 }
