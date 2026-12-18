@@ -49,6 +49,7 @@ header select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,2
   <h1>Soundboard</h1>
   <div class="chip" id="spot"><span class="dot" id="sdot"></span><span id="stxt">Spotify ej ansluten</span></div>
   <select id="dev" aria-label="Uppspelningsenhet"><option value="">Ingen enhet</option></select>
+  <button class="hb" id="wake" aria-pressed="false" title="Hindrar skärmen från att släckas medan appen är öppen">Håll skärmen vaken</button>
   <button class="hb inst" id="inst">Installera app</button>
   <button class="hb" id="edit" aria-pressed="false">Redigera</button>
   <button class="hb" id="setb">Inställningar</button>
@@ -614,6 +615,19 @@ async function boot(){
   else if(!cfg.clientId)msg('Arenaljuden under Signaler fungerar direkt. För Spotify-låtar: öppna Inställningar.',9000);
 }
 boot();
+/* ---------- Håll skärmen vaken (Screen Wake Lock) ---------- */
+let wl=null;const wakeOK='wakeLock' in navigator;
+function updWake(){const b=$('#wake');b.setAttribute('aria-pressed',!!cfg.wake);b.textContent=cfg.wake?(wl?'Skärmen hålls vaken':'Håll skärmen vaken …'):'Håll skärmen vaken'}
+async function wakeOn(){if(!wakeOK||wl||document.visibilityState!=='visible')return updWake();try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;updWake()})}catch{}updWake()}
+$('#wake').onclick=async()=>{
+  if(!wakeOK){msg('Den här webbläsaren kan inte hålla skärmen vaken. Använd Chrome, Edge eller Safari i en nyare version, eller stäng av skärmsläckaren i enhetens inställningar.',9000);return}
+  cfg.wake=!cfg.wake;ls.set('sb.cfg',cfg);
+  if(cfg.wake){await wakeOn();if(!wl)msg('Kunde inte hålla skärmen vaken just nu (t.ex. strömsparläge). Försöker igen när du trycker i appen.')}
+  else{try{await wl?.release()}catch{}wl=null}
+  updWake()};
+document.addEventListener('visibilitychange',()=>{if(cfg.wake&&document.visibilityState==='visible')wakeOn()});
+document.addEventListener('pointerdown',()=>{if(cfg.wake&&!wl)wakeOn()},true);
+if(cfg.wake)wakeOn();else updWake();
 /* ---------- Installera som app ---------- */
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').classList.add('show')});
