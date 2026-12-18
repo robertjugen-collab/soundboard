@@ -322,14 +322,29 @@ let player=null,sdkId='',sdkReady=!!window.Spotify,me=null;
 window.onSpotifyWebPlaybackSDKReady=()=>{sdkReady=true;initPlayer()};
 function initPlayer(){
   if(!sdkReady||!tok||player)return;
-  player=new Spotify.Player({name:'Soundboard sekretariat',getOAuthToken:cb=>getToken().then(cb).catch(()=>{}),volume:1});
+  player=new Spotify.Player({name:'Soundboard sekretariat',getOAuthToken:cb=>getToken().then(cb).catch(()=>setTimeout(()=>getToken().then(cb).catch(()=>{}),5000)),volume:1});
   player.addListener('ready',({device_id})=>{sdkId=device_id;if(!cfg.device)cfg.device='this';save();loadDevices()});
   player.addListener('not_ready',()=>{sdkId='';loadDevices()});
   player.addListener('account_error',()=>msg('Spotify Premium krävs för att spela i webbläsaren. Välj annars en annan enhet i listan.',0));
   player.addListener('initialization_error',()=>msg('Webbläsaren kan inte spela Spotify direkt (t.ex. iPhone). Öppna Spotify-appen på en dator/högtalare och välj den i enhetslistan.',0));
-  player.addListener('authentication_error',e=>msg('Spotify-inloggningen gick ut: '+e.message,0));
+  player.addListener('authentication_error',()=>recoverAuth());
   player.connect();
 }
+/* Återhämta inloggningen tyst (t.ex. efter viloläge) i stället för att visa fel */
+let authFails=[];
+async function recoverAuth(){
+  const n=Date.now();authFails=authFails.filter(t=>n-t<120000);authFails.push(n);
+  if(authFails.length>3){msg('Spotify-inloggningen gick ut. Logga in igen under Inställningar.',0);return}
+  try{if(tok)tok.e=0;await getToken();
+    if(player){try{player.disconnect()}catch{}player=null;sdkId=''}
+    setTimeout(()=>{initPlayer();loadDevices()},800);
+  }catch(e){if(e.message&&/invalid_grant|revoked|invalid refresh/i.test(e.message)){logout();msg('Spotify-inloggningen gick ut. Logga in igen under Inställningar.',0)}
+    else setTimeout(recoverAuth,15000)}
+}
+function keepAlive(){if(!tok)return;getToken().catch(()=>{});if(sdkReady&&!player)initPlayer();else if(player)player.connect().catch?.(()=>{});loadDevices()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAlive()});
+addEventListener('online',keepAlive);
+setInterval(()=>{if(tok)getToken().catch(()=>{})},4*60000);
 function fillDevices(list){
   const sel=$('#dev');const opts=[];
   if(sdkId)opts.push(`<option value="this">Den här webbläsaren</option>`);
