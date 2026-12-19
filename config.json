@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": 1797586370746,
+ "updated": 1797688659915,
  "clientId": "fd01b77896464e40815f76ed3aa9b1e9",
  "pads": [
   {
@@ -1624,6 +1624,18 @@
    "uri": "spotify:track:5519RhpzObr9Mn3iqoeodJ",
    "title": "Come and Get Your Love",
    "artist": "Redbone"
+  },
+  {
+   "id": "pmxuhevgq",
+   "group": "mal",
+   "label": "Mål 35",
+   "key": "",
+   "c": 1,
+   "kind": "spotify",
+   "shuffle": true,
+   "start": 0,
+   "dur": 10,
+   "fade": 2
   }
  ]
 }
